@@ -109,7 +109,7 @@ const DEFAULT_COLS: Record<string, boolean> = {
   cab: true,
   referral: true,
   divyaEngineSharePct: true,
-  divya-engineShareAmt: true,
+  divyaEngineShareAmt: true,
   netProfit: true,
   remarks: true,
   hospPayout: true,
@@ -192,7 +192,7 @@ export default function PLLedgerPage() {
           finalProfit: lead.netProfit || 0,
           hospitalPayoutStatus: 'PENDING',
           doctorPayoutStatus: 'PENDING',
-          divya-engineInvoiceStatus: 'PENDING',
+          divyaEngineInvoiceStatus: 'PENDING',
         },
       }))
     },
@@ -562,7 +562,7 @@ export default function PLLedgerPage() {
                       {visibleCols.cab && <TableHead>Cab</TableHead>}
                       {visibleCols.referral && <TableHead>Referral</TableHead>}
                       {visibleCols.divyaEngineSharePct && <TableHead>Med %</TableHead>}
-                      {visibleCols.divya-engineShareAmt && <TableHead>Med share</TableHead>}
+                      {visibleCols.divyaEngineShareAmt && <TableHead>Med share</TableHead>}
                       {visibleCols.netProfit && <TableHead>Net profit</TableHead>}
                       {visibleCols.remarks && <TableHead>Remarks</TableHead>}
                       {visibleCols.hospPayout && <TableHead>Hosp payout</TableHead>}
@@ -698,7 +698,7 @@ export default function PLLedgerPage() {
                               {pl?.divyaEngineSharePct != null ? `${pl.divyaEngineSharePct}%` : '—'}
                             </TableCell>
                           )}
-                          {visibleCols.divya-engineShareAmt && (
+                          {visibleCols.divyaEngineShareAmt && (
                             <TableCell className="whitespace-nowrap">
                               {rupee(pl?.divyaEngineShareAmount != null ? Number(pl.divyaEngineShareAmount) : null)}
                             </TableCell>
@@ -756,14 +756,14 @@ export default function PLLedgerPage() {
                             <TableCell>
                               <Badge
                                 variant={
-                                  record.plRecord?.divya-engineInvoiceStatus === 'PAID'
+                                  record.plRecord?.divyaEngineInvoiceStatus === 'PAID'
                                     ? 'default'
-                                    : record.plRecord?.divya-engineInvoiceStatus === 'SENT'
+                                    : record.plRecord?.divyaEngineInvoiceStatus === 'SENT'
                                       ? 'secondary'
                                       : 'outline'
                                 }
                               >
-                                {record.plRecord?.divya-engineInvoiceStatus || 'PENDING'}
+                                {record.plRecord?.divyaEngineInvoiceStatus || 'PENDING'}
                               </Badge>
                             </TableCell>
                           )}

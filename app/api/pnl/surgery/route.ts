@@ -11,7 +11,7 @@ import {
   loadCampaignCplMap,
 } from '@/lib/pnl/surgery-marketing-cpl'
 
-function divya-engineExpenseForPl(pl: {
+function divyaEngineExpenseForPl(pl: {
   cabCharges: number
   dcCharges: number
   referralAmount: number
@@ -158,8 +158,8 @@ export async function GET(request: NextRequest) {
     let surgeryCount = 0
 
     for (const pl of records) {
-      const share = pl.divyaEngineShareAmount || 0
-      const exp = divya-engineExpenseForPl(pl)
+      const share = pl.mediendShareAmount || 0
+      const exp = divyaEngineExpenseForPl(pl)
       const net = share - exp
       totalRevenue += share
       totalExpenses += exp

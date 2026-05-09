@@ -35,7 +35,7 @@ interface Lead {
     finalProfit?: number
     hospitalPayoutStatus?: string
     doctorPayoutStatus?: string
-    divya-engineInvoiceStatus?: string
+    divyaEngineInvoiceStatus?: string
   }
   [key: string]: unknown
 }
@@ -93,7 +93,7 @@ export default function PLRecordEditPage() {
     remarks: '',
     hospitalPayoutStatus: 'PENDING',
     doctorPayoutStatus: 'PENDING',
-    divya-engineInvoiceStatus: 'PENDING',
+    divyaEngineInvoiceStatus: 'PENDING',
     hospitalAmountPending: '',
     doctorAmountPending: '',
   })
@@ -157,7 +157,7 @@ export default function PLRecordEditPage() {
           remarks: (pl?.remarks as string) || '',
           hospitalPayoutStatus: (record.plRecord?.hospitalPayoutStatus as string) || 'PENDING',
           doctorPayoutStatus: (record.plRecord?.doctorPayoutStatus as string) || 'PENDING',
-          divya-engineInvoiceStatus: (record.plRecord?.divya-engineInvoiceStatus as string) || 'PENDING',
+          divyaEngineInvoiceStatus: (record.plRecord?.divyaEngineInvoiceStatus as string) || 'PENDING',
           hospitalAmountPending:
             pl?.hospitalAmountPending != null ? String(pl.hospitalAmountPending) : '',
           doctorAmountPending: pl?.doctorAmountPending != null ? String(pl.doctorAmountPending) : '',
@@ -209,7 +209,7 @@ export default function PLRecordEditPage() {
     if (formData.instrumentsPaidBy !== 'HOSPITAL') costs += instruments
 
     const netProfit = medAmount - costs
-    const divya-engineNet = parseFloat(formData.divyaEngineNetProfit) || netProfit
+    const divyaEngineNetProfit = parseFloat(formData.divyaEngineNetProfit) || netProfit
 
     const payload: Record<string, unknown> = {
       month: formData.month ? new Date(`${formData.month}-01`).toISOString() : undefined,
@@ -238,12 +238,12 @@ export default function PLRecordEditPage() {
       hospitalShareAmount: hospAmount,
       divyaEngineSharePct: parseFloat(formData.divyaEngineSharePct) || undefined,
       divyaEngineShareAmount: medAmount,
-      divyaEngineNetProfit: divya-engineNet,
-      finalProfit: divya-engineNet,
+      divyaEngineNetProfit: divyaEngineNetProfit,
+      finalProfit: divyaEngineNetProfit,
       remarks: formData.remarks || undefined,
       hospitalPayoutStatus: formData.hospitalPayoutStatus,
       doctorPayoutStatus: formData.doctorPayoutStatus,
-      divya-engineInvoiceStatus: formData.divya-engineInvoiceStatus,
+      divyaEngineInvoiceStatus: formData.divyaEngineInvoiceStatus,
       hospitalAmountPending: parseFloat(formData.hospitalAmountPending) || 0,
       doctorAmountPending: parseFloat(formData.doctorAmountPending) || 0,
       closedAt:
@@ -638,7 +638,7 @@ export default function PLRecordEditPage() {
                 </div>
                 <div>
                   <Label>Divya Engine invoice</Label>
-                  <Select value={formData.divya-engineInvoiceStatus} onValueChange={(v) => update('divya-engineInvoiceStatus', v)}>
+                  <Select value={formData.divyaEngineInvoiceStatus} onValueChange={(v) => update('divyaEngineInvoiceStatus', v)}>
                     <SelectTrigger className="mt-1">
                       <SelectValue />
                     </SelectTrigger>

@@ -37,7 +37,7 @@ interface Lead {
   plRecord?: Record<string, unknown> & {
     hospitalPayoutStatus?: string
     doctorPayoutStatus?: string
-    divya-engineInvoiceStatus?: string
+    divyaEngineInvoiceStatus?: string
     hospitalAmountPending?: number
     doctorAmountPending?: number
   }
@@ -59,7 +59,7 @@ export default function PLOutstandingEditPage() {
   const [formData, setFormData] = useState({
     hospitalPayoutStatus: 'PENDING',
     doctorPayoutStatus: 'PENDING',
-    divya-engineInvoiceStatus: 'PENDING',
+    divyaEngineInvoiceStatus: 'PENDING',
     hospitalAmountPending: '',
     doctorAmountPending: '',
     paymentReceived: false,
@@ -78,7 +78,7 @@ export default function PLOutstandingEditPage() {
           ...prev,
           hospitalPayoutStatus: (pl?.hospitalPayoutStatus as string) || 'PENDING',
           doctorPayoutStatus: (pl?.doctorPayoutStatus as string) || 'PENDING',
-          divya-engineInvoiceStatus: (pl?.divya-engineInvoiceStatus as string) || 'PENDING',
+          divyaEngineInvoiceStatus: (pl?.divyaEngineInvoiceStatus as string) || 'PENDING',
           hospitalAmountPending: pl?.hospitalAmountPending != null ? String(pl.hospitalAmountPending) : '',
           doctorAmountPending: pl?.doctorAmountPending != null ? String(pl.doctorAmountPending) : '',
           paymentReceived: oc?.paymentReceived ?? false,
@@ -119,7 +119,7 @@ export default function PLOutstandingEditPage() {
     const payload: Record<string, unknown> = {
       hospitalPayoutStatus: formData.hospitalPayoutStatus,
       doctorPayoutStatus: formData.doctorPayoutStatus,
-      divya-engineInvoiceStatus: formData.divya-engineInvoiceStatus,
+      divyaEngineInvoiceStatus: formData.divyaEngineInvoiceStatus,
       hospitalAmountPending: parseFloat(formData.hospitalAmountPending) || 0,
       doctorAmountPending: parseFloat(formData.doctorAmountPending) || 0,
       paymentReceived: formData.paymentReceived,
@@ -265,7 +265,7 @@ export default function PLOutstandingEditPage() {
                 </div>
                 <div>
                   <Label>Divya Engine Invoice Status</Label>
-                  <Select value={formData.divya-engineInvoiceStatus} onValueChange={(value) => update('divya-engineInvoiceStatus', value)}>
+                  <Select value={formData.divyaEngineInvoiceStatus} onValueChange={(value) => update('divyaEngineInvoiceStatus', value)}>
                     <SelectTrigger className="mt-1">
                       <SelectValue />
                     </SelectTrigger>

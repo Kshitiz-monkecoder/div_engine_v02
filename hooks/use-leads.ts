@@ -67,7 +67,7 @@ export interface Lead {
     divyaEngineNetProfit?: number
     hospitalPayoutStatus?: string
     doctorPayoutStatus?: string
-    divya-engineInvoiceStatus?: string
+    divyaEngineInvoiceStatus?: string
     hospitalAmountPending?: number
     doctorAmountPending?: number
     billAmount?: number
