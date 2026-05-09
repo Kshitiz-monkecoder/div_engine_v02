@@ -373,8 +373,7 @@ export async function PATCH(
       'campaignName',
       'bdeName',
       'conversionDate',
-      'divyaEngineProfit
-',
+      'divyaEngineProfit',
       'hospitalShare',
       'doctorShare',
       'othersShare',

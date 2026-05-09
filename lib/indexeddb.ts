@@ -1,6 +1,6 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb'
 
-interface Divya EngineDB extends DBSchema {
+interface DivyaEngineDB extends DBSchema {
   leads: {
     key: string
     value: {
@@ -29,14 +29,14 @@ interface Divya EngineDB extends DBSchema {
   }
 }
 
-let dbInstance: IDBPDatabase<Divya EngineDB> | null = null
+let dbInstance: IDBPDatabase<DivyaEngineDB> | null = null
 
-export async function getDB(): Promise<IDBPDatabase<Divya EngineDB>> {
+export async function getDB(): Promise<IDBPDatabase<DivyaEngineDB>> {
   if (dbInstance) {
     return dbInstance
   }
 
-  dbInstance = await openDB<Divya EngineDB>('divya-engine-crm', 1, {
+  dbInstance = await openDB<DivyaEngineDB>('divya-engine-crm', 1, {
     upgrade(db) {
       // Leads store
       if (!db.objectStoreNames.contains('leads')) {

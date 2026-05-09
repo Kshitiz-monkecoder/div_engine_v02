@@ -6,7 +6,7 @@ import { hasPermission } from '@/lib/rbac'
 import { errorResponse, successResponse, unauthorizedResponse } from '@/lib/api-utils'
 import { getManagerGroups } from '@/lib/hierarchy'
 
-function divya-engineExpenseForPl(pl: {
+function divyaEngineExpenseForPl(pl: {
   cabCharges: number
   dcCharges: number
   referralAmount: number
@@ -101,20 +101,19 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    let totalDivya EngineShare = 0
+    let totalDivyaEngineShare = 0
     let totalExpenses = 0
     const categoryMap = new Map<string, { count: number; revenue: number }>()
     const hospitalMap = new Map<string, { count: number; revenue: number }>()
-    const bdMap = new Map<
-      string,
-      { bdId: string; bdName: string; managerName: string | null; count: number; divya-engineShare: number; expenses: number }
+    const bdMap = new Map<string,
+      { bdId: string; bdName: string; managerName: string | null; count: number; divyaEngineShare: number; expenses: number }
     >()
 
     for (const pl of records) {
-      const share = pl.divyaEngineShareAmount || 0
-      const exp = divya-engineExpenseForPl(pl)
+      const share = pl.mediendShareAmount || 0
+      const exp = divyaEngineExpenseForPl(pl)
 
-      totalDivya EngineShare += share
+      totalDivyaEngineShare += share
       totalExpenses += exp
 
       const cat = pl.category?.trim() || 'Uncategorized'
@@ -132,15 +131,15 @@ export async function GET(request: NextRequest) {
       const bdId = pl.lead.bdId
       const bdName = pl.lead.bd?.name || 'Unknown'
       const managerName = pl.lead.bd?.employee?.manager?.user?.name ?? null
-      const b = bdMap.get(bdId) || { bdId, bdName, managerName, count: 0, divya-engineShare: 0, expenses: 0 }
+      const b = bdMap.get(bdId) || { bdId, bdName, managerName, count: 0, divyaEngineShare: 0, expenses: 0 }
       b.count += 1
-      b.divya-engineShare += share
+      b.divyaEngineShare += share
       b.expenses += exp
       bdMap.set(bdId, b)
     }
 
     const surgeryCount = records.length
-    const netProfit = totalDivya EngineShare - totalExpenses
+    const netProfit = totalDivyaEngineShare - totalExpenses
 
     const diseaseDistribution = Array.from(categoryMap.entries())
       .map(([category, v]) => ({ category, count: v.count, revenue: v.revenue }))
@@ -155,9 +154,9 @@ export async function GET(request: NextRequest) {
       bdName: b.bdName,
       managerName: b.managerName,
       surgeries: b.count,
-      revenue: b.divya-engineShare,
+      revenue: b.divyaEngineShare,
       expenses: b.expenses,
-      netProfit: b.divya-engineShare - b.expenses,
+      netProfit: b.divyaEngineShare - b.expenses,
     }))
 
     // Manager groups replace old teams dropdown
@@ -170,7 +169,7 @@ export async function GET(request: NextRequest) {
 
     return successResponse({
       surgeryCount,
-      totalRevenue: totalDivya EngineShare,
+      totalRevenue: totalDivyaEngineShare,
       totalExpenses,
       netProfit,
       avgRevenuePerSurgery: surgeryCount > 0 ? netProfit / surgeryCount : 0,

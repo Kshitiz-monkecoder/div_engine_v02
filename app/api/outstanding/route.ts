@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
           select: {
             hospitalPayoutStatus: true,
             doctorPayoutStatus: true,
-            divya-engineInvoiceStatus: true,
+            divyaEngineInvoiceStatus: true,
             hospitalAmountPending: true,
             doctorAmountPending: true,
             month: true,
