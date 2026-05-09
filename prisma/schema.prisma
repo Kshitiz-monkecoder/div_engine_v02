@@ -1,0 +1,3084 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  MD
+  EXECUTIVE_ASSISTANT
+  SALES_HEAD
+  CATEGORY_MANAGER
+  ASSISTANT_CATEGORY_MANAGER
+  TEAM_LEAD
+  BD
+  INSURANCE_HEAD
+  PL_HEAD
+  OUTSTANDING_HEAD
+  HR_HEAD
+  FINANCE_HEAD
+  DIGITAL_MARKETING_HEAD
+  IT_HEAD
+  LOAN_DEMAT_HEAD
+  COMPLIANCE_HEAD
+  ADMIN
+  USER
+  TESTER
+}
+
+enum ComplianceCallStatus {
+  PENDING
+  COMPLETED
+  DID_NOT_PICK
+  WRONG_NUMBER
+  CALLBACK_SCHEDULED
+}
+
+enum FlowType {
+  INSURANCE
+  CASH
+}
+
+enum PipelineStage {
+  SALES
+  INSURANCE
+  PL
+  COMPLETED
+  LOST
+}
+
+enum TargetType {
+  BD
+  TEAM
+  DEPARTMENT_HEAD
+}
+
+enum PeriodType {
+  WEEK
+  MONTH
+}
+
+enum TargetMetric {
+  LEADS_CLOSED
+  NET_PROFIT
+  BILL_AMOUNT
+  SURGERIES_DONE
+  IPD_DONE
+  HEAD_COUNT
+  LEADS_GENERATED
+  REVENUE
+}
+
+enum BonusRuleType {
+  PERCENT_ABOVE_TARGET
+  FIXED_COUNT
+}
+
+enum InsuranceCaseStatus {
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  QUERY
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeaveBalanceEditRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PunchDirection {
+  IN
+  OUT
+}
+
+enum PayrollComponentType {
+  ALLOWANCE
+  DEDUCTION
+}
+
+enum DocumentType {
+  OFFER_LETTER
+  INCREMENT_LETTER
+  EXPERIENCE_LETTER
+  RELIEVING_LETTER
+  INTERNSHIP_OFFER_LETTER
+  INTERNSHIP_COMPLETION_LETTER
+  CUSTOM
+}
+
+enum FeedbackStatus {
+  PENDING
+  REVIEWED
+  ACKNOWLEDGED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AppointmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum MeetType {
+  VIRTUAL
+  OFFLINE
+}
+
+enum MeetModule {
+  INTERVIEW
+  MD_APPOINTMENT
+  GENERAL
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum KYPStatus {
+  PENDING
+  KYP_DETAILS_ADDED // Insurance added hospitals, room types, TPA — BD can raise pre-auth
+  PRE_AUTH_COMPLETE // BD raised pre-auth, Insurance completed — actual pre-auth done
+  FOLLOW_UP_COMPLETE
+  COMPLETED
+}
+
+enum NotificationType {
+  KYP_SUBMITTED
+  PRE_AUTH_COMPLETE
+  FOLLOW_UP_COMPLETE
+  KYP_COMPLETED
+  QUERY_RAISED
+  QUERY_ANSWERED
+  DISCHARGE_SHEET_CREATED
+  PREAUTH_RAISED
+  INITIATED
+  DISCHARGED
+  CASE_CHAT_MESSAGE
+  TASK_ASSIGNED
+  TASK_DUE_SOON
+  DUE_DATE_CHANGE_REQUESTED
+  DUE_DATE_CHANGE_APPROVED
+  DUE_DATE_CHANGE_REJECTED
+  HOSPITAL_SUGGESTION_REQUESTED
+  LEAVE_REQUESTED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  FEEDBACK_SUBMITTED
+  INCREMENT_REQUESTED
+  NORMALIZATION_REQUESTED
+  NORMALIZATION_APPROVED
+  NORMALIZATION_REJECTED
+  TICKET_CREATED
+  TICKET_RESPONDED
+  NOTICE_PUBLISHED
+  MD_APPROVAL_REQUESTED
+  MD_APPROVAL_RESPONDED
+  MD_APPROVAL_FINANCE_ACK
+  MEET_SCHEDULED
+  MEET_REMINDER
+  EMPLOYEE_ONBOARDED
+  LEAVE_BALANCE_EDIT_REQUESTED
+  LEAVE_BALANCE_EDIT_RESOLVED
+  GRACE2_MONTHLY_LIMIT_EXCEEDED
+}
+
+enum NoticeTargetType {
+  EVERYONE
+  EVERYONE_EXCEPT_MD
+  DEPARTMENT
+  SPECIFIC
+}
+
+enum MDApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TaskPriority {
+  GENERAL
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  EMPLOYEE_DONE
+  COMPLETED
+  CANCELLED
+}
+
+enum WarningType {
+  REPEATED_DEADLINE_MISS
+  LOW_QUALITY_WORK
+  UNRESPONSIVE
+  TASK_ABANDONMENT
+  OTHER
+}
+
+enum TaskApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum QueryStatus {
+  PENDING
+  ANSWERED
+  RESOLVED
+}
+
+enum InsuranceType {
+  INDIVIDUAL
+  FAMILY_FLOATER
+  GROUP_CORPORATE
+}
+
+enum IpdStatus {
+  ADMITTED_DONE // Patient has been admitted
+  IPD_DONE // Surgery is done
+  POSTPONED
+  CANCELLED
+  DISCHARGED
+}
+
+enum PaidByParty {
+  MEDIEND
+  HOSPITAL
+}
+
+enum CaseStage {
+  NEW_LEAD
+  KYP_BASIC_COMPLETE
+  HOSPITALS_SUGGESTED
+  PREAUTH_RAISED
+  PREAUTH_COMPLETE
+  INITIATED
+  DISCHARGED
+  PL_PENDING
+  OUTSTANDING
+  // Cash Flow Stages
+  CASH_IPD_PENDING
+  CASH_IPD_SUBMITTED
+  CASH_APPROVED
+  CASH_ON_HOLD
+  CASH_IPD_DONE
+  CASH_DISCHARGED
+  // Legacy (deprecated - migrate to new stages via scripts/migrate-case-stages-v2.ts)
+  KYP_PENDING
+  KYP_COMPLETE
+  ADMITTED
+  IPD_DONE
+  KYP_BASIC_PENDING
+  KYP_DETAILED_PENDING
+  KYP_DETAILED_COMPLETE
+}
+
+enum ChatMessageType {
+  TEXT
+  FILE
+  SYSTEM
+}
+
+enum PreAuthStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  TEMP_APPROVED
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_PIP
+  ON_NOTICE
+  TERMINATED
+  ABSCONDED
+}
+
+// Company-wide P&L (IT projects, department revenue, dynamic finance table)
+enum ITProjectStatus {
+  ACTIVE
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
+enum ITBillingType {
+  FIXED
+  MONTHLY
+  MILESTONE
+}
+
+enum ITResourceType {
+  SALARIED
+  FREELANCE
+}
+
+enum ITResourcePaymentType {
+  MONTHLY
+  ONE_TIME
+  BOTH
+}
+
+enum RevenueDepartment {
+  LOAN_DEMAT
+  GOOGLE_ADS
+}
+
+enum PnLCategoryType {
+  REVENUE
+  EXPENSE
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  name           String
+  role           UserRole
+  phoneNumber    String?
+  address        String?  @db.Text
+  profilePicture String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  createdLeads                      Lead[]                    @relation("LeadCreator")
+  assignedLeads                     Lead[]                    @relation("LeadBD")
+  updatedLeads                      Lead[]                    @relation("LeadUpdater")
+  leadStageEvents                   LeadStageEvent[]
+  createdTargets                    Target[]                  @relation("TargetCreator")
+  insuranceCases                    InsuranceCase[]
+  plRecords                         PLRecord[]
+  employee                          Employee?
+  approvedLeaves                    LeaveRequest[]            @relation("LeaveApprover")
+  leaveBalanceEditRequestsRequested LeaveBalanceEditRequest[] @relation("LeaveBalanceEditRequestedBy")
+  leaveBalanceEditRequestsReviewed  LeaveBalanceEditRequest[] @relation("LeaveBalanceEditReviewedBy")
+
+  // Finance Ledger Relations
+  createdLedgerEntries         LedgerEntry[]    @relation("LedgerCreator")
+  approvedLedgerEntries        LedgerEntry[]    @relation("LedgerApprover")
+  deletedLedgerEntries         LedgerEntry[]    @relation("LedgerDeleter")
+  editRequestedLedgerEntries   LedgerEntry[]    @relation("LedgerEditRequester")
+  editApprovedLedgerEntries    LedgerEntry[]    @relation("LedgerEditApprover")
+  deleteRequestedLedgerEntries LedgerEntry[]    @relation("LedgerDeleteRequester")
+  deleteApprovedLedgerEntries  LedgerEntry[]    @relation("LedgerDeleteApprover")
+  ledgerAuditLogs              LedgerAuditLog[] @relation("LedgerAuditPerformer")
+
+  // Finance Sales Relations
+  createdSalesEntries SalesEntry[] @relation("SalesCreator")
+
+  // Inventory Relations
+  stockMovementsCreated StockMovement[]       @relation("StockMovementCreator")
+  purchasesCreated      PurchaseTransaction[] @relation("PurchaseCreator")
+  issuesCreated         IssueTransaction[]    @relation("IssueCreator")
+  issuesReceived        IssueTransaction[]    @relation("IssueRecipient")
+
+  // KYP Relations
+  kypSubmissions  KYPSubmission[]    @relation("KYPSubmitter")
+  preAuthHandled  PreAuthorization[] @relation("PreAuthHandler")
+  queriesRaised   InsuranceQuery[]   @relation("QueryRaiser")
+  queriesAnswered InsuranceQuery[]   @relation("QueryAnswerer")
+  notifications   Notification[]
+
+  // Discharge Sheet Relations
+  dischargeSheetsCreated DischargeSheet[] @relation("DischargeSheetCreator")
+
+  // Insurance Initiate Form Relations
+  insuranceInitiateFormsCreated InsuranceInitiateForm[] @relation("InsuranceInitiateFormCreator")
+
+  // Outstanding Relations
+  outstandingCasesHandled OutstandingCase[] @relation("OutstandingHandler")
+
+  // Compliance Relations
+  complianceCallsHandled ComplianceCall[] @relation("ComplianceCallCaller")
+
+  // Department Head Relations
+  departmentHeadOf Department[] @relation("DepartmentHead")
+
+  // Case Workflow Relations
+  preAuthsRaised       PreAuthorization[] @relation("PreAuthRaiser")
+  pdfsCreated          PreAuthPDF[]       @relation("PDFCreator")
+  admissionsInitiated  AdmissionRecord[]  @relation("AdmissionInitiator")
+  caseStageChanges     CaseStageHistory[] @relation("CaseStageChanger")
+  caseChatMessagesSent CaseChatMessage[]  @relation("CaseChatSender")
+  chatReadReceipts     ChatReadReceipt[]  @relation("ChatReadUser")
+
+  // Task Management Relations
+  tasksAssigned          Task[]                @relation("TaskAssignee")
+  tasksCreated           Task[]                @relation("TaskCreator")
+  tasksCompleted         Task[]                @relation("TaskCompletedBy")
+  taskApprovalsRequested TaskDueDateApproval[]
+  taskRatingsGiven       TaskRating[]          @relation("TaskRatingsGiven")
+  taskRatingsReceived    TaskRating[]          @relation("TaskRatingsReceived")
+  taskProjectsCreated    TaskProject[]         @relation("TaskProjectCreator")
+  taskComments           TaskComment[]
+  taskActivityLogs       TaskActivityLog[]
+  workLogs               WorkLog[]
+  pushSubscriptions      PushSubscription[]
+  mdTaskTeamsOwned       MDTaskTeam[]          @relation("MDTaskTeamOwner")
+  mdWatchlistOwned       MDWatchlistEmployee[] @relation("MDWatchlistOwner")
+  warningsReceived       Warning[]             @relation("EmployeeWarnings")
+  warningsIssued         Warning[]             @relation("IssuedWarnings")
+  userTaskSeen           UserTaskSeen[]
+
+  // Notice Board
+  noticesCreated   Notice[]          @relation("NoticeCreator")
+  noticeRecipients NoticeRecipient[]
+
+  // MD Approval Requests
+  mdApprovalRequests      MDApprovalRequest[] @relation("MDApprovalRequester")
+  mdApprovalsResponded    MDApprovalRequest[] @relation("MDApprovalResponder")
+  mdApprovalsFinanceAcked MDApprovalRequest[] @relation("MDApprovalFinanceAck")
+
+  // Feature Permissions
+  featurePermissions        UserFeaturePermission[]
+  featurePermissionsGranted UserFeaturePermission[] @relation("PermissionGranter")
+
+  // FnF completed by (HR marking Full and Final settlement done)
+  fnfCompletedForEmployees Employee[] @relation("FnFCompletedBy")
+
+  leadCallNotes CallNote[] @relation("LeadCallNoteAuthor")
+
+  // Company P&L / IT project tracking
+  itProjectsCreated         ITProject[]          @relation("ITProjectCreator")
+  itFreelancersCreated      ITFreelancer[]       @relation("ITFreelancerCreator")
+  itProjectBookingsCreated  ITProjectBooking[]   @relation("ITProjectBookingCreator")
+  departmentRevenuesCreated DepartmentRevenue[]  @relation("DepartmentRevenueCreator")
+  campaignCplsCreated       CampaignCPL[]        @relation("CampaignCPLCreator")
+  dailyCampaignSpends       DailyCampaignSpend[] @relation("DailyCampaignSpendCreator")
+  pnlCategoriesCreated      PnLCategory[]        @relation("PnLCategoryCreator")
+  pnlEntriesCreated         PnLEntry[]           @relation("PnLEntryCreator")
+  targetPnlEntriesCreated   TargetPnLEntry[]     @relation("TargetPnLEntryCreator")
+
+  // Meets (calendar / interviews / MD appointments)
+  meetsCreated       Meet[]            @relation("MeetsCreated")
+  meetParticipations MeetParticipant[]
+
+  // Calendar availability statuses
+  statuses UserStatus[]
+
+  @@index([email])
+  @@index([role])
+}
+
+enum UserStatusKind {
+  AVAILABLE
+  ONLINE_ONLY
+  UNAVAILABLE
+  CUSTOM
+}
+
+model UserStatus {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      UserStatusKind
+  label     String?
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime       @default(now())
+
+  @@index([userId, startsAt, endsAt])
+  @@index([startsAt])
+}
+
+model Lead {
+  id                  String        @id @default(cuid())
+  leadRef             String        @unique
+  patientName         String
+  age                 Int
+  dateOfBirth         DateTime?
+  sex                 String
+  phoneNumber         String
+  alternateNumber     String?
+  attendantName       String?
+  bdId                String
+  bd                  User          @relation("LeadBD", fields: [bdId], references: [id])
+  status              String
+  pipelineStage       PipelineStage @default(SALES)
+  caseStage           CaseStage     @default(NEW_LEAD)
+  circle              String // From MySQL (e.g. "PUNE", "Mumbai")
+  category            String?
+  treatment           String?
+  anesthesia          String?
+  quantityGrade       String?
+  surgeonName         String?
+  surgeonType         String?
+  hospitalName        String
+  flowType            FlowType      @default(INSURANCE)
+  modeOfPayment       String?
+  discount            Float         @default(0)
+  copay               Float         @default(0)
+  deduction           Float         @default(0)
+  settledTotal        Float         @default(0)
+  billAmount          Float         @default(0)
+  insuranceName       String?
+  tpa                 String?
+  sumInsured          Float?
+  roomRent            Float?
+  icu                 Float?
+  capping             Float?
+  arrivalDate         DateTime?
+  arrivalTime         String?
+  surgeryDate         DateTime?
+  operationTime       String?
+  implantType         String?
+  implantAmount       Float         @default(0)
+  instrument          String?
+  consumables         String?
+  createdById         String
+  createdBy           User          @relation("LeadCreator", fields: [createdById], references: [id])
+  createdDate         DateTime      @default(now())
+  updatedById         String
+  updatedBy           User          @relation("LeadUpdater", fields: [updatedById], references: [id])
+  updatedDate         DateTime      @updatedAt
+  remarks             String?
+  source              String?
+  campaignName        String?
+  bdeName             String?
+  conversionDate      DateTime?
+  mediendProfit       Float         @default(0)
+  hospitalShare       Float         @default(0)
+  doctorShare         Float         @default(0)
+  othersShare         Float         @default(0)
+  netProfit           Float         @default(0)
+  ticketSize          Float         @default(0)
+  // Cash flow: who collected the amount
+  collectedByMediend  Float         @default(0)
+  collectedByHospital Float         @default(0)
+
+  // Additional MySQL fields
+  month              String?
+  leadDate           DateTime? // MySQL Lead_Date - canonical "when lead was received" for age/stats
+  leadEntryDate      DateTime?
+  patientEmail       String?
+  whatsapp           String?
+  address            String?
+  docUpload          String?
+  diseaseDetails     String?
+  followUpDate       DateTime?
+  subStatus          Int?
+  opdHospital        String?
+  opdDrName          String?
+  opdContactNo       String?
+  opdCharges         Int       @default(0)
+  opdScheduleDate    DateTime?
+  opdMeeting         Int?
+  ipdAdmissionDate   DateTime?
+  ipdHospital        String?
+  ipdDrName          String?
+  ipdContactNo       String?
+  ipdTotalPayment    Int       @default(0)
+  ipdDetails         String?
+  paymentDetails     Int?
+  attendantContactNo String?
+  waFormat           String?
+  leadSource         Int?
+  whatsappMessage    String?
+  notification       Boolean   @default(false)
+  emailSent          Boolean   @default(false)
+  smsSent            Boolean   @default(false)
+  whatsappSent       Boolean   @default(false)
+  website            String?
+  description        String?
+  refId              String?
+  duplCount          Int       @default(0)
+  aes                Boolean   @default(false)
+  profession         String?
+  qr                 String?
+  removeRemarks      Boolean   @default(false)
+  adId               String?
+  campaignId         String?
+  formId             String?
+  teamLeadId         Int?
+  remarksId          String?
+
+  // Relations
+  // Mark Lost (when pipelineStage = LOST)
+  lostReason String?   @db.Text
+  lostAt     DateTime?
+
+  stageEvents           LeadStageEvent[]
+  insuranceCase         InsuranceCase?
+  plRecord              PLRecord?
+  kypSubmission         KYPSubmission?
+  dischargeSheet        DischargeSheet?
+  outstandingCase       OutstandingCase?
+  complianceCall        ComplianceCall?
+  admissionRecord       AdmissionRecord?
+  insuranceInitiateForm InsuranceInitiateForm?
+  caseStageHistory      CaseStageHistory[]
+  caseChatMessages      CaseChatMessage[]
+  chatReadReceipts      ChatReadReceipt[]      @relation("ChatReadLead")
+  callNotes             CallNote[]
+
+  @@index([bdId])
+  @@index([status])
+  @@index([pipelineStage])
+  @@index([caseStage])
+  @@index([circle])
+  @@index([hospitalName])
+  @@index([treatment])
+  @@index([source])
+  @@index([createdDate])
+  @@index([conversionDate])
+  @@index([surgeryDate])
+  @@index([leadEntryDate])
+  @@index([leadDate])
+  @@index([followUpDate])
+}
+
+model CallNote {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  content     String   @db.Text
+  createdById String
+  createdBy   User     @relation("LeadCallNoteAuthor", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model LeadStageEvent {
+  id          String        @id @default(cuid())
+  leadId      String
+  lead        Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStage   PipelineStage
+  toStage     PipelineStage
+  changedById String
+  changedBy   User          @relation(fields: [changedById], references: [id])
+  changedAt   DateTime      @default(now())
+  note        String?
+
+  @@index([leadId])
+  @@index([changedAt])
+}
+
+model Target {
+  id                String       @id @default(cuid())
+  targetType        TargetType
+  targetForId       String // User.id for BD/DEPARTMENT_HEAD; Employee.id for TEAM (manager group)
+  periodType        PeriodType
+  periodStartDate   DateTime
+  periodEndDate     DateTime
+  metric            TargetMetric
+  targetValue       Float
+  /// For HR head count: [{ departmentId, addCount }, ...]
+  departmentTargets Json?
+  createdById       String
+  createdBy         User         @relation("TargetCreator", fields: [createdById], references: [id])
+  bonusRules        BonusRule[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([targetType, targetForId])
+  @@index([periodStartDate, periodEndDate])
+}
+
+model BonusRule {
+  id              String        @id @default(cuid())
+  targetId        String
+  target          Target        @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  ruleType        BonusRuleType
+  thresholdValue  Float
+  bonusAmount     Float?
+  bonusPercentage Float?
+  capAmount       Float?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([targetId])
+}
+
+model InsuranceCase {
+  id             String              @id @default(cuid())
+  leadId         String              @unique
+  lead           Lead                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  caseStatus     InsuranceCaseStatus @default(IN_PROGRESS)
+  approvalAmount Float?
+  tpaRemarks     String?
+  submittedAt    DateTime            @default(now())
+  approvedAt     DateTime?
+  handledById    String?
+  handledBy      User?               @relation(fields: [handledById], references: [id])
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([leadId])
+  @@index([caseStatus])
+  @@index([submittedAt])
+}
+
+model PLRecord {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  // Core Identification
+  month              DateTime? // Reporting month
+  admissionDate      DateTime? // Date of admission (from AdmissionRecord when available)
+  surgeryDate        DateTime? // Date of surgery
+  status             String? // Case status
+  paymentType        String? // Payment mode
+  approvedOrCash     String? // Approved / Cash
+  paymentCollectedAt String? // Collection source
+
+  // People & Ownership
+  managerRole  String? // ATL / TL / ACM / CM / SCM
+  managerName  String? // Person name
+  bdmName      String? // Business Development Manager
+  patientName  String? // Patient full name
+  patientPhone String? // Phone number
+  doctorName   String? // Treating doctor
+  hospitalName String? // Hospital
+
+  // Case Details
+  category   String? // Cosmetic / Medical
+  treatment  String? // Procedure
+  circle     String? // City / region
+  leadSource String? // Source of lead
+
+  // Financials (Raw)
+  totalAmount       Float        @default(0) // Total case value
+  billAmount        Float        @default(0) // Hospital bill
+  cashPaidByPatient Float        @default(0) // Direct patient cash (legacy; use cashOrDedPaid for patient deduction)
+  cashOrDedPaid     Float        @default(0) // Deduction / amount paid by patient
+  referralAmount    Float        @default(0) // Referral payout
+  cabCharges        Float        @default(0) // Logistics cost
+  implantCost       Float        @default(0) // Implant
+  instrumentsCost   Float        @default(0) // Instruments (separate from implant)
+  implantPaidBy     PaidByParty? // Who paid for implants (affects Mediend expense)
+  instrumentsPaidBy PaidByParty? // Who paid for instruments (affects Mediend expense)
+  dcCharges         Float        @default(0) // D&C
+  doctorCharges     Float        @default(0) // Doctor fee
+
+  // Revenue Split
+  hospitalSharePct    Float? // % (DECIMAL(5,2))
+  hospitalShareAmount Float  @default(0) // Amount
+  mediendSharePct     Float? // % (DECIMAL(5,2))
+  mediendShareAmount  Float  @default(0) // Gross share
+  mediendNetProfit    Float  @default(0) // Final profit (renamed from finalProfit)
+
+  // Legacy fields (keeping for backward compatibility)
+  finalProfit          Float   @default(0) // Alias for mediendNetProfit
+  hospitalPayoutStatus String? // e.g., "PENDING", "PAID", "PARTIAL"
+  doctorPayoutStatus   String? // e.g., "PENDING", "PAID", "PARTIAL"
+  mediendInvoiceStatus String? // e.g., "PENDING", "SENT", "PAID"
+
+  // Pending amounts
+  hospitalAmountPending Float @default(0) // Amount pending for hospital payout
+  doctorAmountPending   Float @default(0) // Amount pending for doctor payout
+
+  // Meta
+  remarks     String?   @db.Text // Free text
+  closedAt    DateTime?
+  handledById String?
+  handledBy   User?     @relation(fields: [handledById], references: [id])
+
+  // Relations
+  dischargeSheet DischargeSheet? @relation("DischargeSheetPLRecord") // Optional link to discharge sheet
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([closedAt])
+  @@index([month])
+  @@index([surgeryDate])
+  @@index([status])
+}
+
+model IncomingLead {
+  id         String   @id @default(cuid())
+  source     String?
+  payload    Json
+  status     String   @default("PENDING") // PENDING, PROCESSED, FAILED
+  receivedAt DateTime @default(now())
+
+  @@index([status])
+  @@index([receivedAt])
+}
+
+// HRMS Models
+
+model Department {
+  id               String   @id @default(cuid())
+  name             String
+  description      String?
+  headId           String?
+  head             User?    @relation("DepartmentHead", fields: [headId], references: [id])
+  shiftStartHour   Int      @default(10)
+  shiftStartMinute Int      @default(0)
+  grace1Minutes    Int      @default(15)
+  grace2Minutes    Int      @default(15)
+  penaltyMinutes   Int      @default(30)
+  penaltyAmount    Int      @default(200)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  employees      Employee[]
+  teams          DepartmentTeam[]
+  supportTickets SupportTicket[]
+  notices        Notice[]
+  meets          Meet[]
+
+  @@index([headId])
+  @@index([name])
+}
+
+model DepartmentTeam {
+  id           String     @id @default(cuid())
+  name         String
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  teamLeadId   String?    @unique // Employee ID who is the team lead (one employee can only lead one team)
+  teamLead     Employee?  @relation("DepartmentTeamLead", fields: [teamLeadId], references: [id])
+  members      Employee[] @relation("DepartmentTeamMembers")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([departmentId])
+  @@index([teamLeadId])
+}
+
+model Employee {
+  id                    String          @id @default(cuid())
+  userId                String          @unique
+  user                  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeCode          String          @unique
+  bdNumber              Int?            @unique
+  joinDate              DateTime?
+  salary                Float?
+  departmentId          String?
+  department            Department?     @relation(fields: [departmentId], references: [id])
+  teamId                String? // DepartmentTeam ID
+  team                  DepartmentTeam? @relation("DepartmentTeamMembers", fields: [teamId], references: [id])
+  teamLeadOf            DepartmentTeam? @relation("DepartmentTeamLead") // Employee is team lead of this team
+  managerId             String?
+  manager               Employee?       @relation("EmployeeHierarchy", fields: [managerId], references: [id])
+  subordinates          Employee[]      @relation("EmployeeHierarchy")
+  dateOfBirth           DateTime?
+  aadharNumber          String?
+  panNumber             String?
+  aadharDocUrl          String?
+  panDocUrl             String?
+  designation           String?
+  bankAccountName       String?
+  bankAccountNumber     String?
+  ifscCode              String?
+  uanNumber             String?
+  status                EmployeeStatus  @default(ACTIVE)
+  pipStartDate          DateTime?
+  pipEndDate            DateTime?
+  noticePeriodStartDate DateTime?
+  noticePeriodEndDate   DateTime?
+  finalWorkingDay       DateTime?
+  terminationReason     String?
+  statusNote            String?
+  fnfDeadline           DateTime?
+  fnfCompleted          Boolean         @default(false)
+  fnfCompletedAt        DateTime?
+  fnfCompletedById      String?
+  fnfCompletedBy        User?           @relation("FnFCompletedBy", fields: [fnfCompletedById], references: [id])
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  attendanceLogs                          AttendanceLog[]
+  salaryStructures                        SalaryStructure[]
+  monthlyPayrolls                         MonthlyPayroll[]
+  attendanceNormalizationsAsSubject       AttendanceNormalization[] @relation("NormalizationSubject")
+  attendanceNormalizationsRequested       AttendanceNormalization[] @relation("NormalizationRequester")
+  attendanceNormalizationsApproved        AttendanceNormalization[] @relation("NormalizationApprover")
+  attendanceNormalizationsManagerApproved AttendanceNormalization[] @relation("NormalizationManagerApprover")
+  leaveRequests                           LeaveRequest[]
+  leaveRequestsTargetApprover             LeaveRequest[]            @relation("LeaveTargetApprover")
+  leaveBalances                           LeaveBalance[]
+  leaveBalanceEditRequests                LeaveBalanceEditRequest[]
+  payrollRecords                          PayrollRecord[]
+  documents                               EmployeeDocument[]
+  feedbacks                               Feedback[]
+  mdAppointments                          MDAppointment[]
+  mentalHealthRequests                    MentalHealthRequest[]
+  supportTickets                          SupportTicket[]
+  incrementRequests                       IncrementRequest[]
+  ijpApplications                         IJPApplication[]
+  mdTaskTeamMemberships                   MDTaskTeamMember[]
+  mdWatchlistMemberships                  MDWatchlistEmployee[]
+  itProjectResources                      ITProjectResource[]
+
+  @@index([userId])
+  @@index([employeeCode])
+  @@index([bdNumber])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([managerId])
+}
+
+model AttendanceLog {
+  id             String         @id @default(cuid())
+  employeeId     String
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  logDate        DateTime
+  punchDirection PunchDirection
+  temperature    Float          @default(0)
+  serialNumber   String?
+  createdAt      DateTime       @default(now())
+
+  @@unique([employeeId, logDate, punchDirection])
+  @@index([employeeId])
+  @@index([logDate])
+  @@index([punchDirection])
+}
+
+enum NormalizationType {
+  SELF
+  MANAGER
+  EMPLOYEE_REQUEST
+}
+
+enum NormalizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AttendanceNormalization {
+  id                  String              @id @default(cuid())
+  employeeId          String
+  employee            Employee            @relation("NormalizationSubject", fields: [employeeId], references: [id], onDelete: Cascade)
+  date                DateTime
+  type                NormalizationType
+  requestedById       String
+  requestedBy         Employee            @relation("NormalizationRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  approvedById        String?
+  approvedBy          Employee?           @relation("NormalizationApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  managerApprovedById String?
+  managerApprovedBy   Employee?           @relation("NormalizationManagerApprover", fields: [managerApprovedById], references: [id], onDelete: SetNull)
+  managerApprovedAt   DateTime?
+  status              NormalizationStatus @default(APPROVED)
+  reason              String?
+  /**
+   * Filled when HR rejects (min length enforced in API).
+   */
+  hrRejectionReason   String?
+  /**
+   * For SELF type: 1, 2, or 3 hours of monthly allowance used. MANAGER/EMPLOYEE_REQUEST: null.
+   */
+  hoursUsed           Int?
+  /**
+   * FULL_DAY or HALF_DAY - set by manager when approving.
+   */
+  normalizeAs         String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([employeeId])
+  @@index([approvedById])
+  @@index([requestedById])
+  @@index([managerApprovedById])
+}
+
+model LeaveTypeMaster {
+  id                  String   @id @default(cuid())
+  name                String   @unique
+  code                String?  @unique // e.g. "CL", "SL", "EL" for policy lookup
+  maxDays             Int // legacy/display; policy uses monthlyAccrual
+  monthlyAccrual      Float    @default(0) // accrual per month (e.g. 1, 0.5)
+  carryForward        Boolean  @default(false) // EL rolls to next year; CL/SL reset monthly
+  probationUnlockDays Float? // EL: 12 on month 7; others: null
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  leaveRequests LeaveRequest[]
+  leaveBalances LeaveBalance[]
+
+  @@index([name])
+  @@index([code])
+  @@index([isActive])
+}
+
+model LeaveRequest {
+  id               String             @id @default(cuid())
+  employeeId       String
+  employee         Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveTypeId      String
+  leaveType        LeaveTypeMaster    @relation(fields: [leaveTypeId], references: [id])
+  startDate        DateTime
+  endDate          DateTime
+  days             Float // supports half-days (0.5)
+  reason           String?
+  isUnpaid         Boolean            @default(false)
+  status           LeaveRequestStatus @default(PENDING)
+  targetApproverId String?
+  targetApprover   Employee?          @relation("LeaveTargetApprover", fields: [targetApproverId], references: [id])
+  approvedById     String?
+  approvedBy       User?              @relation("LeaveApprover", fields: [approvedById], references: [id])
+  approvedAt       DateTime?
+  remarks          String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([startDate])
+  @@index([leaveTypeId])
+  @@index([targetApproverId])
+}
+
+model LeaveBalance {
+  id          String          @id @default(cuid())
+  employeeId  String
+  employee    Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveTypeId String
+  leaveType   LeaveTypeMaster @relation(fields: [leaveTypeId], references: [id])
+  allocated   Float           @default(0)
+  used        Float           @default(0)
+  remaining   Float           @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@unique([employeeId, leaveTypeId])
+  @@index([employeeId])
+  @@index([leaveTypeId])
+}
+
+// HR proposes baseline CL/SL/EL changes; MD approves before DB balances update.
+model LeaveBalanceEditRequest {
+  id                String                        @id @default(cuid())
+  employeeId        String
+  employee          Employee                      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  requestedByUserId String
+  requestedBy       User                          @relation("LeaveBalanceEditRequestedBy", fields: [requestedByUserId], references: [id])
+  prevCL            Float
+  prevSL            Float
+  prevEL            Float
+  proposedCL        Float
+  proposedSL        Float
+  proposedEL        Float
+  reason            String?                       @db.Text
+  status            LeaveBalanceEditRequestStatus @default(PENDING)
+  reviewedByUserId  String?
+  reviewedBy        User?                         @relation("LeaveBalanceEditReviewedBy", fields: [reviewedByUserId], references: [id])
+  reviewedAt        DateTime?
+  reviewRemarks     String?                       @db.Text
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  name      String
+  type      String // "Compulsory" | "Optional"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+}
+
+model PayrollRecord {
+  id          String   @id @default(cuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month       Int
+  year        Int
+  disbursedAt DateTime
+  basicSalary Float
+  grossSalary Float
+  netSalary   Float
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  components PayrollComponent[]
+
+  @@unique([employeeId, month, year])
+  @@index([employeeId])
+  @@index([month, year])
+}
+
+model PayrollComponent {
+  id              String               @id @default(cuid())
+  payrollRecordId String
+  payrollRecord   PayrollRecord        @relation(fields: [payrollRecordId], references: [id], onDelete: Cascade)
+  componentType   PayrollComponentType
+  name            String
+  amount          Float
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([payrollRecordId])
+  @@index([componentType])
+}
+
+model SalaryStructure {
+  id                  String    @id @default(cuid())
+  employeeId          String
+  employee            Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  annualCtc           Float
+  monthlyGross        Float
+  basicSalary         Float
+  hraAllowance        Float     @default(0)
+  medicalAllowance    Float
+  conveyanceAllowance Float
+  otherAllowance      Float     @default(0)
+  specialAllowance    Float
+  insuranceDeduction  Float     @default(0)
+  applyPf             Boolean   @default(true)
+  applyTds            Boolean   @default(false)
+  tdsMonthly          Float     @default(0)
+  tdsRatePercent      Float?
+  effectiveFrom       DateTime
+  effectiveTo         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([effectiveFrom])
+}
+
+enum MonthlyPayrollStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+model MonthlyPayroll {
+  id                 String               @id @default(cuid())
+  employeeId         String
+  employee           Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month              Int
+  year               Int
+  totalDaysInMonth   Int
+  payableDays        Float
+  unpaidLeaves       Int                  @default(0)
+  paidLeaves         Int                  @default(0)
+  halfDays           Int                  @default(0)
+  lateFines          Float                @default(0)
+  adjustedBasic      Float
+  adjustedHra        Float                @default(0)
+  adjustedMedical    Float
+  adjustedConveyance Float
+  adjustedOther      Float
+  adjustedSpecial    Float
+  adjustedGross      Float
+  epfEmployee        Float
+  applyEsic          Boolean              @default(false)
+  esicAmount         Float                @default(0)
+  applyTds           Boolean              @default(false)
+  tdsAmount          Float                @default(0)
+  insurance          Float                @default(0)
+  totalDeductions    Float
+  epfEmployer        Float
+  netPayable         Float
+  status             MonthlyPayrollStatus @default(DRAFT)
+  disbursedAt        DateTime?
+  approvedById       String?
+  paidAt             DateTime?
+  generatedAt        DateTime             @default(now())
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@unique([employeeId, month, year])
+  @@index([employeeId])
+  @@index([month, year])
+  @@index([status])
+}
+
+// Employee Documents (Offer Letter, Appraisal, etc.)
+model EmployeeDocument {
+  id             String       @id @default(cuid())
+  employeeId     String?
+  employee       Employee?    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  documentType   DocumentType
+  documentUrl    String?
+  title          String?
+  applicantName  String?
+  applicantEmail String?
+  metadata       Json?
+  generatedAt    DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  ackToken       String?      @unique
+  acknowledgedAt DateTime?
+  acknowledgedIp String?
+
+  @@index([employeeId])
+  @@index([documentType])
+}
+
+// Feedback 360 - Employee submits, HR reviews
+model Feedback {
+  id         String         @id @default(cuid())
+  employeeId String
+  employee   Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  content    String
+  status     FeedbackStatus @default(PENDING)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Anonymous Messages to MD - No user info stored
+model AnonymousMessage {
+  id        String   @id @default(cuid())
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// MD Appointment Requests
+model MDAppointment {
+  id            String            @id @default(cuid())
+  employeeId    String
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  preferredDate DateTime?
+  reason        String
+  status        AppointmentStatus @default(PENDING)
+  remarks       String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  meet          Meet?
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Meet {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  type        MeetType   @default(OFFLINE)
+  meetLink    String?
+  location    String?
+  scheduledAt DateTime
+  endTime     DateTime?
+  module      MeetModule @default(GENERAL)
+
+  interviewRound Int?
+  candidateName  String?
+  candidateRole  String?
+  /// 10-digit mobile; optional for legacy rows
+  candidatePhone String?
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  notes          String?
+  resumeUrl      String?
+  isRecorded     Boolean     @default(false)
+
+  createdById String
+  createdBy   User   @relation("MeetsCreated", fields: [createdById], references: [id])
+
+  mdAppointmentId String?        @unique
+  mdAppointment   MDAppointment? @relation(fields: [mdAppointmentId], references: [id], onDelete: SetNull)
+
+  participants MeetParticipant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([scheduledAt])
+  @@index([module])
+  @@index([createdById])
+}
+
+model MeetParticipant {
+  id       String   @id @default(cuid())
+  meetId   String
+  meet     Meet     @relation(fields: [meetId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// null = not set yet; true = joined; false = did not join
+  attended Boolean?
+  remarks  String?
+
+  @@unique([meetId, userId])
+  @@index([userId])
+}
+
+// Mental Health Support Requests (48hr SLA)
+model MentalHealthRequest {
+  id          String        @id @default(cuid())
+  employeeId  String
+  employee    Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reason      String?
+  status      RequestStatus @default(PENDING)
+  hrResponse  String?
+  respondedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Help Support Tickets (48hr SLA)
+model SupportTicket {
+  id             String         @id @default(cuid())
+  employeeId     String
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  departmentId   String?
+  department     Department?    @relation(fields: [departmentId], references: [id])
+  targetHeadRole String? // UserRole value e.g. HR_HEAD, FINANCE_HEAD
+  subject        String
+  description    String
+  priority       TicketPriority @default(MEDIUM)
+  status         TicketStatus   @default(OPEN)
+  response       String?
+  respondedAt    DateTime?
+  /// Array of S3/public URLs for images or PDFs attached when raising the ticket
+  attachments    Json?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([employeeId])
+  @@index([departmentId])
+  @@index([targetHeadRole])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+// Increment Requests
+model IncrementRequest {
+  id                 String        @id @default(cuid())
+  employeeId         String
+  employee           Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  currentSalary      Float
+  requestedAmount    Float?
+  reason             String
+  achievements       String?
+  documents          Json?
+  status             RequestStatus @default(PENDING)
+  approvalPercentage Float?
+  hrRemarks          String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Internal Job Postings
+model InternalJobPosting {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  department   String?
+  requirements String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  applications IJPApplication[]
+
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+// IJP Applications / Referrals
+model IJPApplication {
+  id             String             @id @default(cuid())
+  postingId      String
+  posting        InternalJobPosting @relation(fields: [postingId], references: [id], onDelete: Cascade)
+  referredById   String
+  referrer       Employee           @relation(fields: [referredById], references: [id], onDelete: Cascade)
+  candidateName  String
+  candidateEmail String?
+  candidatePhone String?
+  resumeUrl      String
+  description    String?
+  documents      Json?
+  status         ApplicationStatus  @default(PENDING)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([postingId])
+  @@index([referredById])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ==========================================
+// Finance Ledger Module
+// ==========================================
+
+enum PartyType {
+  BUYER
+  SELLER
+  VENDOR
+  CLIENT
+  SUPPLIER
+  OTHER
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+  SELF_TRANSFER
+}
+
+enum LedgerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FinancePaymentType {
+  EXPENSE
+  NON_EXPENSE
+  RECEIPT
+}
+
+enum LedgerAuditAction {
+  CREATED
+  UPDATED
+  APPROVED
+  REJECTED
+  DELETED
+  EDIT_REQUESTED
+  EDIT_APPROVED
+  EDIT_REJECTED
+  DELETE_REQUESTED
+  DELETE_APPROVED
+  DELETE_REJECTED
+}
+
+// Party Master - Centralized list of all parties
+model PartyMaster {
+  id           String    @id @default(cuid())
+  name         String
+  partyType    PartyType
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  gstNumber    String?
+  panNumber    String?
+  address      String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ledgerEntries LedgerEntry[]
+  itemsSupplied ItemMaster[]
+  purchases     PurchaseTransaction[]
+
+  @@index([name])
+  @@index([partyType])
+  @@index([isActive])
+}
+
+// Head Master - Categories for transactions
+model HeadMaster {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  department  String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ledgerEntries LedgerEntry[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+// Project Master - For sales/revenue categorization
+model ProjectMaster {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  salesEntries SalesEntry[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+// Payment Type Master - Expense classification
+model PaymentTypeMaster {
+  id          String             @id @default(cuid())
+  name        String             @unique
+  paymentType FinancePaymentType
+  description String?
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  ledgerEntries LedgerEntry[]
+
+  @@index([paymentType])
+  @@index([isActive])
+}
+
+// Payment Mode Master - Bank accounts/cash with balances
+model PaymentModeMaster {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  description    String?
+  openingBalance Float    @default(0)
+  currentBalance Float    @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ledgerEntries LedgerEntry[]
+  fromTransfers LedgerEntry[] @relation("FromPaymentMode")
+  toTransfers   LedgerEntry[] @relation("ToPaymentMode")
+
+  @@index([name])
+  @@index([isActive])
+}
+
+// Ledger Entry - Core transaction record
+model LedgerEntry {
+  id                   String             @id @default(cuid())
+  serialNumber         String             @unique
+  transactionType      TransactionType
+  transactionDate      DateTime           @default(now())
+  partyId              String?
+  party                PartyMaster?       @relation(fields: [partyId], references: [id])
+  description          String
+  headId               String?
+  head                 HeadMaster?        @relation(fields: [headId], references: [id])
+  paymentTypeId        String?
+  paymentType          PaymentTypeMaster? @relation(fields: [paymentTypeId], references: [id])
+  paymentAmount        Float? // For DEBIT entries (Total = componentA + componentB)
+  componentA           Float? // For DEBIT entries - Main expense (more relevant)
+  componentB           Float? // For DEBIT entries - Claimable amount (18%, 5%, 0%, etc.)
+  receivedAmount       Float? // For CREDIT entries
+  paymentModeId        String? // For CREDIT/DEBIT entries (or "from" for SELF_TRANSFER)
+  paymentMode          PaymentModeMaster? @relation(fields: [paymentModeId], references: [id])
+  // Self transfer fields
+  fromPaymentModeId    String? // Source payment mode for SELF_TRANSFER
+  fromPaymentMode      PaymentModeMaster? @relation("FromPaymentMode", fields: [fromPaymentModeId], references: [id])
+  toPaymentModeId      String? // Destination payment mode for SELF_TRANSFER
+  toPaymentMode        PaymentModeMaster? @relation("ToPaymentMode", fields: [toPaymentModeId], references: [id])
+  transferAmount       Float? // Transfer amount for SELF_TRANSFER
+  openingBalance       Float // Snapshot at time of transaction
+  currentBalance       Float // Balance after transaction (calculated)
+  status               LedgerStatus       @default(PENDING)
+  rejectionReason      String?
+  // Soft delete fields
+  isDeleted            Boolean            @default(false)
+  deletedAt            DateTime?
+  deletedById          String?
+  deletedBy            User?              @relation("LedgerDeleter", fields: [deletedById], references: [id])
+  deletedReason        String?
+  // Delete request fields (approval flow for FINANCE_HEAD)
+  deleteRequestStatus  LedgerStatus?
+  deleteRequestReason  String?
+  deleteRequestedById  String?
+  deleteRequestedBy    User?              @relation("LedgerDeleteRequester", fields: [deleteRequestedById], references: [id])
+  deleteRequestedAt    DateTime?
+  deleteApprovalReason String?
+  deleteApprovedById   String?
+  deleteApprovedBy     User?              @relation("LedgerDeleteApprover", fields: [deleteApprovedById], references: [id])
+  deleteApprovedAt     DateTime?
+  // Edit request fields
+  editRequestStatus    LedgerStatus? // PENDING, APPROVED, or REJECTED for edit requests
+  editRequestReason    String? // Why edit is needed (required when requesting)
+  editRequestData      Json? // Requested changes
+  editRequestedById    String?
+  editRequestedBy      User?              @relation("LedgerEditRequester", fields: [editRequestedById], references: [id])
+  editRequestedAt      DateTime?
+  editApprovalReason   String? // Why approval was given/rejected (required when approving/rejecting)
+  editApprovedById     String?
+  editApprovedBy       User?              @relation("LedgerEditApprover", fields: [editApprovedById], references: [id])
+  editApprovedAt       DateTime?
+  editCount            Int                @default(0) // Number of completed edit cycles (max 5)
+  attachments          Json? // Array of {name, url, type}
+  createdById          String
+  createdBy            User               @relation("LedgerCreator", fields: [createdById], references: [id])
+  approvedById         String?
+  approvedBy           User?              @relation("LedgerApprover", fields: [approvedById], references: [id])
+  approvedAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  auditLogs LedgerAuditLog[]
+
+  @@index([serialNumber])
+  @@index([transactionType])
+  @@index([transactionDate])
+  @@index([partyId])
+  @@index([headId])
+  @@index([paymentModeId])
+  @@index([fromPaymentModeId])
+  @@index([toPaymentModeId])
+  @@index([status])
+  @@index([createdById])
+  @@index([isDeleted])
+  @@index([editRequestStatus])
+  @@index([deleteRequestStatus])
+}
+
+// Ledger Audit Log - Tracks all changes and approvals
+model LedgerAuditLog {
+  id            String            @id @default(cuid())
+  ledgerEntryId String
+  ledgerEntry   LedgerEntry       @relation(fields: [ledgerEntryId], references: [id], onDelete: Cascade)
+  action        LedgerAuditAction
+  previousData  Json?
+  newData       Json?
+  reason        String?
+  performedById String
+  performedBy   User              @relation("LedgerAuditPerformer", fields: [performedById], references: [id])
+  performedAt   DateTime          @default(now())
+
+  @@index([ledgerEntryId])
+  @@index([action])
+  @@index([performedAt])
+}
+
+// Sales Entry - Booked sales/revenue (does not affect bank balances)
+model SalesEntry {
+  id              String        @id @default(cuid())
+  serialNumber    String        @unique // Format: SL-0001
+  transactionDate DateTime      @default(now())
+  projectId       String
+  project         ProjectMaster @relation(fields: [projectId], references: [id])
+  description     String
+  amount          Float // Booked sale amount
+  notes           String?
+  isDeleted       Boolean       @default(false)
+  deletedAt       DateTime?
+  createdById     String
+  createdBy       User          @relation("SalesCreator", fields: [createdById], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([transactionDate])
+  @@index([projectId])
+  @@index([isDeleted])
+}
+
+// ==========================================
+// Inventory Management Module
+// ==========================================
+
+enum LocationType {
+  WAREHOUSE
+  SUB_WAREHOUSE
+}
+
+enum StockMovementType {
+  PURCHASE
+  ISSUE
+  ADJUSTMENT
+}
+
+enum InventoryTransactionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+// Location Master - Hierarchical warehouse structure
+model LocationMaster {
+  id          String           @id @default(cuid())
+  name        String
+  code        String           @unique
+  type        LocationType
+  parentId    String?
+  parent      LocationMaster?  @relation("LocationHierarchy", fields: [parentId], references: [id])
+  children    LocationMaster[] @relation("LocationHierarchy")
+  description String?
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  items          ItemMaster[]
+  purchases      PurchaseTransaction[]
+  issues         IssueTransaction[]
+  stockMovements StockMovement[]
+
+  @@index([code])
+  @@index([type])
+  @@index([parentId])
+  @@index([isActive])
+}
+
+// Item Master - Inventory items
+model ItemMaster {
+  id                String         @id @default(cuid())
+  itemCode          String         @unique
+  name              String
+  price             Float
+  unit              String
+  supplierId        String
+  supplier          PartyMaster    @relation(fields: [supplierId], references: [id])
+  locationId        String
+  location          LocationMaster @relation(fields: [locationId], references: [id])
+  minimumStockLevel Float
+  maximumStockLevel Float
+  description       String?
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  purchases      PurchaseTransaction[]
+  issues         IssueTransaction[]
+  stockMovements StockMovement[]
+
+  @@index([itemCode])
+  @@index([name])
+  @@index([supplierId])
+  @@index([locationId])
+  @@index([isActive])
+}
+
+// Stock Movement - Track stock changes per item per location
+model StockMovement {
+  id            String            @id @default(cuid())
+  itemId        String
+  item          ItemMaster        @relation(fields: [itemId], references: [id])
+  locationId    String
+  location      LocationMaster    @relation(fields: [locationId], references: [id])
+  quantity      Float
+  movementType  StockMovementType
+  referenceId   String
+  referenceType StockMovementType
+  createdAt     DateTime          @default(now())
+  createdById   String
+  createdBy     User              @relation("StockMovementCreator", fields: [createdById], references: [id])
+
+  @@index([itemId])
+  @@index([locationId])
+  @@index([referenceId])
+  @@index([createdAt])
+}
+
+// Purchase Transaction - Item purchases
+model PurchaseTransaction {
+  id             String                     @id @default(cuid())
+  purchaseNumber String                     @unique
+  itemId         String
+  item           ItemMaster                 @relation(fields: [itemId], references: [id])
+  supplierId     String
+  supplier       PartyMaster                @relation(fields: [supplierId], references: [id])
+  locationId     String
+  location       LocationMaster             @relation(fields: [locationId], references: [id])
+  quantity       Float
+  unitPrice      Float
+  totalPrice     Float
+  purchaseDate   DateTime                   @default(now())
+  description    String?
+  status         InventoryTransactionStatus @default(PENDING)
+  createdAt      DateTime                   @default(now())
+  createdById    String
+  createdBy      User                       @relation("PurchaseCreator", fields: [createdById], references: [id])
+  updatedAt      DateTime                   @updatedAt
+
+  @@index([purchaseNumber])
+  @@index([itemId])
+  @@index([supplierId])
+  @@index([locationId])
+  @@index([purchaseDate])
+  @@index([status])
+}
+
+// Issue Transaction - Item issues to employees
+model IssueTransaction {
+  id          String                     @id @default(cuid())
+  issueNumber String                     @unique
+  itemId      String
+  item        ItemMaster                 @relation(fields: [itemId], references: [id])
+  locationId  String
+  location    LocationMaster             @relation(fields: [locationId], references: [id])
+  quantity    Float
+  unitPrice   Float
+  totalPrice  Float
+  issuedToId  String
+  issuedTo    User                       @relation("IssueRecipient", fields: [issuedToId], references: [id])
+  issueDate   DateTime                   @default(now())
+  description String?
+  status      InventoryTransactionStatus @default(PENDING)
+  createdAt   DateTime                   @default(now())
+  createdById String
+  createdBy   User                       @relation("IssueCreator", fields: [createdById], references: [id])
+  updatedAt   DateTime                   @updatedAt
+
+  @@index([issueNumber])
+  @@index([itemId])
+  @@index([locationId])
+  @@index([issuedToId])
+  @@index([issueDate])
+  @@index([status])
+}
+
+// Lead Remark - Stores remarks from MySQL lead_remarks table
+model LeadRemark {
+  id         String   @id @default(cuid())
+  leadRef    String // MySQL lead.id as string reference
+  remarks    String   @db.Text
+  updateBy   Int? // MySQL user ID reference
+  updateDate DateTime
+  ip         String?
+  leadStatus Int? // MySQL status ID
+  createdAt  DateTime @default(now())
+
+  @@index([leadRef])
+  @@index([updateDate])
+}
+
+// Sync State - Tracks MySQL sync progress
+model SyncState {
+  id             String   @id @default(cuid())
+  sourceType     String   @unique @default("mysql_leads") // For future extensibility
+  lastSyncedDate DateTime
+  lastSyncedId   Int? // Last MySQL lead.id processed
+  recordsCount   Int      @default(0)
+  lastRunAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// ==========================================
+// KYP (Know Your Patient) Module
+// ==========================================
+
+model KYPSubmission {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  // Form fields (all optional)
+  aadhar        String?
+  pan           String?
+  insuranceCard String?
+  disease       String?
+  location      String? // City name
+  area          String? // Area within city (Call 1 - Basic)
+  remark        String?
+  insuranceType InsuranceType?
+
+  // File URLs (stored in S3)
+  aadharFileUrl        String?
+  panFileUrl           String?
+  /// Multiple Aadhaar images (e.g. front & back): [{ name, url }]
+  aadharFiles          Json?
+  /// Multiple PAN images (e.g. front & back): [{ name, url }]
+  panFiles             Json?
+  insuranceCardFileUrl String?
+  prescriptionFileUrl  String?
+  diseasePhotos        Json? // Array of {name, url}
+  otherFiles           Json? // Array of {name, url} objects
+
+  // Call 2 - Detailed: patient consent
+  patientConsent Boolean @default(false)
+
+  // Status tracking
+  status        KYPStatus @default(PENDING)
+  submittedById String
+  submittedBy   User      @relation("KYPSubmitter", fields: [submittedById], references: [id])
+  submittedAt   DateTime  @default(now())
+
+  // Document edit tracking (BD can edit uploaded docs up to 3 times)
+  documentEditCounts  Json? // { "aadhar": 1, "pan": 0, "prescription": 2, ... }
+  documentEditHistory Json? // [{ field, oldUrl, newUrl, editedAt, editedById }]
+
+  // Pre-authorization (filled by Insurance)
+  preAuthData PreAuthorization?
+
+  // Discharge sheet (optional link)
+  dischargeSheet DischargeSheet? @relation("DischargeSheetKYP")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([status])
+  @@index([submittedAt])
+}
+
+model PreAuthorization {
+  id              String        @id @default(cuid())
+  kypSubmissionId String        @unique
+  kypSubmission   KYPSubmission @relation(fields: [kypSubmissionId], references: [id], onDelete: Cascade)
+
+  // All fields as strings (per requirement)
+  sumInsured             String?
+  balanceInsured         String?
+  roomRent               String?
+  capping                String?
+  copay                  String?
+  icu                    String?
+  hospitalNameSuggestion String?
+  insurance              String?
+  tpa                    String?
+
+  // Insurance: multiple hospitals and room types (JSON)
+  hospitalSuggestions Json? // string[] — multiple suggested hospitals
+  roomTypes           Json? // { name: string, rent: string }[] — multiple room types with rent limits
+
+  // BD Pre-Auth Request fields (selection from Insurance suggestions)
+  requestedHospitalName String?
+  requestedRoomType     String?
+  bdSuggestedHospital   String?   @db.Text
+  diseaseDescription    String?   @db.Text
+  diseaseImages         Json? // Array of {name, url}
+  preAuthRaisedAt       DateTime?
+  preAuthRaisedById     String?
+  preAuthRaisedBy       User?     @relation("PreAuthRaiser", fields: [preAuthRaisedById], references: [id])
+
+  // New hospital request flow (BD requested a hospital not in suggestions)
+  isNewHospitalRequest     Boolean @default(false)
+  newHospitalPreAuthRaised Boolean @default(false) // Insurance marks they raised pre-auth for new hospital
+
+  // Expected dates (persisted)
+  expectedAdmissionDate DateTime?
+  expectedSurgeryDate   DateTime?
+
+  // Investigation files
+  investigationFileUrls Json? // Array of {name, url}
+
+  // Prescription files (uploaded by BD during pre-auth raise)
+  prescriptionFiles Json? // Array of {name, url}
+
+  // BD notes for Insurance team
+  notes String? @db.Text
+
+  // Insurance type (auto-filled from KYPSubmission)
+  insuranceType String?
+
+  handledById String?
+  handledBy   User?     @relation("PreAuthHandler", fields: [handledById], references: [id])
+  handledAt   DateTime?
+
+  // Approval/Rejection
+  approvalStatus     PreAuthStatus @default(PENDING)
+  approvedAmount     Float?
+  approvalNotes      String?       @db.Text
+  rejectionReason    String?       @db.Text
+  rejectionLetterUrl String?
+  approvedAt         DateTime?
+  rejectedAt         DateTime?
+
+  // Q&A Queries (kept for backward compat; chat is primary)
+  queries InsuranceQuery[]
+
+  // Hospital suggestions (replaces flat JSON; use suggestedHospitals relation)
+  suggestedHospitals HospitalSuggestion[]
+
+  // PDF generation
+  pdfVersions PreAuthPDF[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kypSubmissionId])
+  @@index([preAuthRaisedById])
+}
+
+// ==========================================
+// Hospital Suggestion (Insurance suggests hospitals with tentative bills/room rents)
+// ==========================================
+
+model HospitalSuggestion {
+  id                  String           @id @default(cuid())
+  preAuthId           String
+  preAuth             PreAuthorization @relation(fields: [preAuthId], references: [id], onDelete: Cascade)
+  hospitalName        String
+  suggestedDoctor     String?
+  tentativeBill       Float?
+  roomRentGeneral     Float?
+  roomRentSingle      Float?
+  roomRentDeluxe      Float?
+  roomRentSemiPrivate Float?
+  notes               String?          @db.Text
+  createdAt           DateTime         @default(now())
+
+  @@index([preAuthId])
+}
+
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      NotificationType
+  title     String
+  message   String
+  link      String? // URL to relevant page
+  relatedId String? // ID of related entity (leadId, kypSubmissionId, etc)
+
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ==========================================
+// Notice Board
+// ==========================================
+
+model Notice {
+  id                 String           @id @default(cuid())
+  title              String
+  body               String           @db.Text
+  createdById        String
+  createdBy          User             @relation("NoticeCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  targetType         NoticeTargetType
+  targetDepartmentId String?
+  targetDepartment   Department?      @relation(fields: [targetDepartmentId], references: [id])
+  createdAt          DateTime         @default(now())
+
+  recipients NoticeRecipient[]
+
+  @@index([createdById])
+  @@index([createdAt])
+}
+
+model NoticeRecipient {
+  id             String    @id @default(cuid())
+  noticeId       String
+  notice         Notice    @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  acknowledgedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@unique([noticeId, userId])
+  @@index([noticeId])
+  @@index([userId])
+  @@index([acknowledgedAt])
+}
+
+// ==========================================
+// MD Approval Requests
+// ==========================================
+
+model MDApprovalRequest {
+  id                      String           @id @default(cuid())
+  title                   String
+  description             String?          @db.Text
+  amount                  Float?
+  attachments             Json?
+  status                  MDApprovalStatus @default(PENDING)
+  requestedById           String
+  requestedBy             User             @relation("MDApprovalRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  respondedById           String?
+  respondedBy             User?            @relation("MDApprovalResponder", fields: [respondedById], references: [id])
+  responseNote            String?          @db.Text
+  respondedAt             DateTime?
+  financeAcknowledged     Boolean          @default(false)
+  financeAcknowledgedById String?
+  financeAcknowledgedBy   User?            @relation("MDApprovalFinanceAck", fields: [financeAcknowledgedById], references: [id])
+  financeAcknowledgedAt   DateTime?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  @@index([requestedById])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ==========================================
+// User Feature Permissions (IT Permissions)
+// ==========================================
+
+model UserFeaturePermission {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  featureKey  String
+  enabled     Boolean  @default(false)
+  grantedById String?
+  grantedBy   User?    @relation("PermissionGranter", fields: [grantedById], references: [id])
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, featureKey])
+  @@index([userId])
+  @@index([featureKey])
+}
+
+/// Cost per lead (INR) per campaign name per calendar month — joins to Lead.campaignName + leadDate
+model CampaignCPL {
+  id           String   @id @default(cuid())
+  campaignName String
+  month        Int
+  year         Int
+  cpl          Float    @default(0)
+  createdById  String
+  createdBy    User     @relation("CampaignCPLCreator", fields: [createdById], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([campaignName, month, year])
+  @@index([year, month])
+}
+
+model DailyCampaignSpend {
+  id           String   @id @default(cuid())
+  campaignName String
+  date         DateTime @db.Date
+  spend        Float    @default(0)
+  createdById  String
+  createdBy    User     @relation("DailyCampaignSpendCreator", fields: [createdById], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([campaignName, date])
+  @@index([date])
+}
+
+// ==========================================
+// Insurance Query (Q&A Flow)
+// ==========================================
+
+model InsuranceQuery {
+  id                 String           @id @default(cuid())
+  preAuthorizationId String
+  preAuthorization   PreAuthorization @relation(fields: [preAuthorizationId], references: [id], onDelete: Cascade)
+
+  question String      @db.Text // Question from Insurance
+  answer   String?     @db.Text // Answer from BD
+  status   QueryStatus @default(PENDING)
+
+  raisedById   String // Insurance user who raised the query
+  raisedBy     User    @relation("QueryRaiser", fields: [raisedById], references: [id])
+  answeredById String? // BD user who answered
+  answeredBy   User?   @relation("QueryAnswerer", fields: [answeredById], references: [id])
+
+  raisedAt   DateTime  @default(now())
+  answeredAt DateTime?
+  resolvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([preAuthorizationId])
+  @@index([status])
+  @@index([raisedAt])
+}
+
+// ==========================================
+// Pre-Auth PDF
+// ==========================================
+
+model PreAuthPDF {
+  id                 String           @id @default(cuid())
+  preAuthorizationId String
+  preAuthorization   PreAuthorization @relation(fields: [preAuthorizationId], references: [id], onDelete: Cascade)
+
+  version     Int
+  pdfUrl      String
+  recipients  Json? // Array of recipients
+  sentAt      DateTime?
+  createdById String
+  createdBy   User      @relation("PDFCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@index([preAuthorizationId])
+}
+
+// ==========================================
+// Admission Record
+// ==========================================
+
+model AdmissionRecord {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  admissionDate       DateTime
+  admissionTime       String
+  admittingHospital   String
+  expectedSurgeryDate DateTime?
+
+  surgeryDate        DateTime?
+  surgeryTime        String?
+  hospitalAddress    String?
+  googleMapLocation  String?
+  tpa                String?
+  instrument         String?
+  implantConsumables String?
+  noMediendLogo      Boolean   @default(false)
+
+  // Cab Service - Admission Pickup
+  cabAdmissionPickupLocation String?
+  cabAdmissionPickupDateTime DateTime?
+  cabAdmissionFrom           String?
+  cabAdmissionTo             String?
+
+  // Cab Service - Discharge Pickup
+  cabDischargePickupLocation String?
+  cabDischargePickupDateTime DateTime?
+  cabDischargeFrom           String?
+  cabDischargeTo             String?
+
+  // IPD Status tracking
+  ipdStatus          IpdStatus?
+  ipdStatusReason    String?
+  newSurgeryDate     DateTime?
+  ipdDischargeDate   DateTime?
+  ipdStatusNotes     String?    @db.Text
+  ipdStatusUpdatedAt DateTime?
+
+  notes String? @db.Text
+
+  initiatedById String
+  initiatedBy   User     @relation("AdmissionInitiator", fields: [initiatedById], references: [id])
+  initiatedAt   DateTime @default(now())
+
+  @@index([leadId])
+}
+
+// ==========================================
+// Insurance Initiate Form (Pre-discharge form filled by Insurance)
+// ==========================================
+
+model InsuranceInitiateForm {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  // Financial fields
+  totalBillAmount           Float   @default(0)
+  discount                  Float   @default(0)
+  otherReductions           Float   @default(0)
+  copay                     Float? // Autofilled from pre-auth
+  copayBuffer               Float   @default(0)
+  deductible                Float   @default(0)
+  exceedsPolicyLimit        String? // String field
+  policyDeductibleAmount    Float   @default(0)
+  totalAuthorizedAmount     Float   @default(0)
+  amountToBePaidByInsurance Float   @default(0)
+  roomCategory              String? // From pre-auth requestedRoomType
+
+  // File upload
+  initialApprovalByHospitalUrl String? // Optional file upload for initial approval by hospital
+
+  // Relations
+  createdById String
+  createdBy   User     @relation("InsuranceInitiateFormCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([leadId])
+}
+
+// ==========================================
+// Case Stage History
+// ==========================================
+
+model CaseStageHistory {
+  id     String @id @default(cuid())
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  fromStage   CaseStage?
+  toStage     CaseStage
+  changedById String
+  changedBy   User       @relation("CaseStageChanger", fields: [changedById], references: [id])
+  changedAt   DateTime   @default(now())
+  note        String?    @db.Text
+
+  @@index([leadId])
+  @@index([changedAt])
+}
+
+// ==========================================
+// Case Chat (BD <-> Insurance 2-way chat on patient page)
+// ==========================================
+
+model CaseChatMessage {
+  id        String          @id @default(cuid())
+  leadId    String
+  lead      Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  senderId  String? // null for system messages
+  sender    User?           @relation("CaseChatSender", fields: [senderId], references: [id])
+  type      ChatMessageType // TEXT, FILE, SYSTEM
+  content   String          @db.Text
+  fileUrl   String?
+  fileName  String?
+  createdAt DateTime        @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model ChatReadReceipt {
+  id         String   @id @default(cuid())
+  leadId     String
+  lead       Lead     @relation("ChatReadLead", fields: [leadId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation("ChatReadUser", fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime @default(now())
+
+  @@unique([leadId, userId])
+  @@index([userId])
+}
+
+// ==========================================
+// Discharge Sheet
+// ==========================================
+
+model DischargeSheet {
+  id              String         @id @default(cuid())
+  leadId          String         @unique
+  lead            Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kypSubmissionId String?        @unique // Optional link to KYP
+  kypSubmission   KYPSubmission? @relation("DischargeSheetKYP", fields: [kypSubmissionId], references: [id])
+
+  // Core Identification
+  month              DateTime? // Reporting month
+  dischargeDate      DateTime? // Date of discharge
+  admissionDate      DateTime? // Date of admission (from AdmissionRecord when available)
+  surgeryDate        DateTime? // Date of surgery
+  status             String? // Case status
+  paymentType        String? // Payment mode
+  approvedOrCash     String? // Approved / Cash
+  paymentCollectedAt String? // Collection source
+
+  // People & Ownership
+  managerRole  String? // ATL / TL / ACM / CM / SCM
+  managerName  String? // Person name
+  bdmName      String? // Business Development Manager
+  patientName  String? // Patient full name
+  patientPhone String? // Phone number
+  doctorName   String? // Treating doctor
+  hospitalName String? // Hospital
+
+  // Case Details
+  category   String? // Cosmetic / Medical
+  treatment  String? // Procedure
+  circle     String? // City / region
+  leadSource String? // Source of lead
+
+  // A. Patient & Policy (additions)
+  tentativeAmount Float?
+  copayPct        Float?
+
+  // B. Documents (upload URLs)
+  dischargeSummaryUrl String?
+  otNotesUrl          String? // OT notes upload
+  codesCount          Int?
+  finalBillUrl        String?
+  settlementLetterUrl String?
+
+  // C. Bill Breakup
+  roomRentAmount      Float  @default(0)
+  pharmacyAmount      Float  @default(0)
+  investigationAmount Float  @default(0)
+  consumablesAmount   Float  @default(0)
+  implantsAmount      Float  @default(0)
+  instrumentsAmount   Float?
+  totalFinalBill      Float  @default(0)
+
+  // D. Approval & Deductions
+  finalApprovedAmount Float  @default(0)
+  finalAmount         Float?
+  deductionAmount     Float  @default(0)
+  discountAmount      Float  @default(0)
+  waivedOffAmount     Float  @default(0)
+  settlementPart      Float  @default(0)
+  tdsAmount           Float  @default(0)
+  otherDeduction      Float  @default(0)
+  netSettlementAmount Float  @default(0)
+
+  // Financials (Raw) — legacy
+  totalAmount       Float        @default(0) // Total case value
+  billAmount        Float        @default(0) // Hospital bill
+  cashPaidByPatient Float        @default(0) // Direct patient cash (legacy)
+  cashOrDedPaid     Float        @default(0) // Deduction / amount paid by patient
+  referralAmount    Float        @default(0) // Referral payout
+  cabCharges        Float        @default(0) // Logistics cost
+  implantCost       Float        @default(0) // Implant
+  instrumentsCost   Float        @default(0) // Instruments (mirrors PLRecord)
+  implantPaidBy     PaidByParty?
+  instrumentsPaidBy PaidByParty?
+  dcCharges         Float        @default(0) // D&C
+  doctorCharges     Float        @default(0) // Doctor fee
+
+  // Revenue Split
+  hospitalSharePct    Float? // % (DECIMAL(5,2))
+  hospitalShareAmount Float  @default(0) // Amount
+  mediendSharePct     Float? // % (DECIMAL(5,2))
+  mediendShareAmount  Float  @default(0) // Gross share
+  mediendNetProfit    Float  @default(0) // Final profit
+
+  // Cash extras
+  packageText String? // Package description (cash flow)
+  othersText  String? // Other details (cash flow)
+
+  // Meta
+  remarks String? @db.Text // Free text
+
+  // Relations
+  createdById String // Insurance user who created
+  createdBy   User      @relation("DischargeSheetCreator", fields: [createdById], references: [id])
+  plRecordId  String?   @unique // Optional link to PNL record
+  plRecord    PLRecord? @relation("DischargeSheetPLRecord", fields: [plRecordId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([kypSubmissionId])
+  @@index([month])
+  @@index([surgeryDate])
+  @@index([status])
+}
+
+// ==========================================
+// Outstanding Cases
+// ==========================================
+
+model OutstandingCase {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  // Core Identification
+  srNo            Int? // Excel serial
+  month           DateTime? // Reporting month
+  dos             DateTime? // Date of service
+  status          String? // Case status
+  paymentReceived Boolean   @default(false) // YES / NO
+
+  // People & Case
+  managerName  String? // Manager
+  bdmName      String? // BDM
+  patientName  String? // Patient
+  treatment    String? // Procedure
+  hospitalName String? // Hospital
+
+  // Financials
+  billAmount        Float @default(0) // Total bill
+  settlementAmount  Float @default(0) // Settled amount
+  cashPaidByPatient Float @default(0) // Patient cash
+  overallAmount     Float @default(0) // Total
+  implantCost       Float @default(0) // Implant
+  dciCost           Float @default(0) // DCI
+
+  // Revenue Split
+  hospitalSharePct    Float? // % (DECIMAL(5,2))
+  hospitalShareAmount Float  @default(0) // Amount
+  mediendSharePct     Float? // % (DECIMAL(5,2))
+  mediendShareAmount  Float  @default(0) // Amount
+
+  // Outstanding Tracking
+  outstandingDays Int? // Days pending (calculated)
+  remarks         String? @db.Text // Internal notes
+  remark2         String? @db.Text // Follow-ups
+
+  // Relations
+  handledById String?
+  handledBy   User?   @relation("OutstandingHandler", fields: [handledById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([month])
+  @@index([dos])
+  @@index([status])
+  @@index([paymentReceived])
+}
+
+// ==========================================
+// Compliance Calls (post-discharge patient feedback)
+// ==========================================
+
+model ComplianceCall {
+  id     String @id @default(cuid())
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  status ComplianceCallStatus @default(PENDING)
+  rating Int? // 1-5, populated when status = COMPLETED
+  notes  String?              @db.Text
+
+  lastAttemptedAt DateTime?
+  completedAt     DateTime?
+  callbackAt      DateTime? // set when status = CALLBACK_SCHEDULED
+
+  calledByUserId String?
+  calledBy       User?   @relation("ComplianceCallCaller", fields: [calledByUserId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([rating])
+  @@index([completedAt])
+}
+
+// ==========================================
+// Task Management Module
+// ==========================================
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?      @db.Text
+  dueDate     DateTime?
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(PENDING)
+
+  // Ownership
+  assigneeId  String
+  assignee    User   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User   @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  // Completion (set when manager approves from EMPLOYEE_DONE)
+  completedById      String?
+  completedBy        User?     @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  completedAt        DateTime?
+  grade              String? // A+, A, B+, B, C
+  completionComments String?   @db.Text
+  rejectionCount     Int       @default(0) // times rejected from EMPLOYEE_DONE
+
+  // Calendar display
+  startTime DateTime?
+  endTime   DateTime?
+  allDay    Boolean   @default(true)
+
+  // Project (tag)
+  projectId String?
+  project   TaskProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  approvals    TaskDueDateApproval[]
+  comments     TaskComment[]
+  activityLogs TaskActivityLog[]
+  warnings     Warning[]
+  ratings      TaskRating[]
+  userTaskSeen UserTaskSeen[]
+
+  @@index([assigneeId])
+  @@index([createdById])
+  @@index([completedById])
+  @@index([status])
+  @@index([dueDate])
+  @@index([projectId])
+}
+
+model TaskDueDateApproval {
+  id            String             @id @default(cuid())
+  taskId        String
+  task          Task               @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  requestedById String
+  requestedBy   User               @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  oldDueDate    DateTime?
+  newDueDate    DateTime?
+  reason        String             @db.Text
+  status        TaskApprovalStatus @default(PENDING)
+  createdAt     DateTime           @default(now())
+
+  @@index([taskId])
+  @@index([requestedById])
+  @@index([status])
+}
+
+model UserTaskSeen {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  lastSeenAt DateTime @default(now())
+
+  @@unique([userId, taskId])
+  @@index([userId])
+  @@index([taskId])
+}
+
+model TaskRating {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  ratedById  String
+  ratedBy    User     @relation("TaskRatingsGiven", fields: [ratedById], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   User     @relation("TaskRatingsReceived", fields: [employeeId], references: [id], onDelete: Cascade)
+  grade      Int // 1-5
+  comments   String?  @db.Text
+  action     String // "APPROVED" or "REJECTED"
+  month      Int // YYYYMM format, e.g. 202603
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, month])
+  @@index([taskId])
+}
+
+model TaskProject {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  createdById String
+  createdBy   User     @relation("TaskProjectCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  createdAt   DateTime @default(now())
+
+  @@index([createdById])
+}
+
+model TaskComment {
+  id        String        @id @default(cuid())
+  taskId    String
+  task      Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String        @db.Text
+  parentId  String?
+  parent    TaskComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   TaskComment[] @relation("CommentReplies")
+  createdAt DateTime      @default(now())
+
+  @@index([taskId])
+  @@index([userId])
+  @@index([parentId])
+}
+
+model TaskActivityLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+  @@index([userId])
+}
+
+model Warning {
+  id         String      @id @default(cuid())
+  employeeId String
+  employee   User        @relation("EmployeeWarnings", fields: [employeeId], references: [id], onDelete: Cascade)
+  taskId     String?
+  task       Task?       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  type       WarningType
+  note       String      @db.Text
+  issuedById String
+  issuedBy   User        @relation("IssuedWarnings", fields: [issuedById], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now())
+
+  @@index([employeeId])
+  @@index([taskId])
+  @@index([issuedById])
+}
+
+// MD (admin) task teams: saved sets of employees for quick task assignment
+model MDTaskTeam {
+  id        String             @id @default(cuid())
+  name      String
+  ownerId   String
+  owner     User               @relation("MDTaskTeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members   MDTaskTeamMember[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([ownerId])
+}
+
+model MDTaskTeamMember {
+  id         String     @id @default(cuid())
+  teamId     String
+  team       MDTaskTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+
+  @@unique([teamId, employeeId])
+  @@index([teamId])
+  @@index([employeeId])
+}
+
+// MD Watchlist: Personal list of employees to monitor
+model MDWatchlistEmployee {
+  id         String   @id @default(cuid())
+  ownerId    String
+  owner      User     @relation("MDWatchlistOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([ownerId, employeeId])
+  @@index([ownerId])
+  @@index([employeeId])
+}
+
+model WorkLog {
+  id            String   @id @default(cuid())
+  employeeId    String
+  employee      User     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  logDate       DateTime // The date of the work
+  intervalStart Int // 9, 12, or 15 (hour)
+  intervalEnd   Int // 12, 15, or 18 (hour)
+  description   String   @db.Text
+  createdAt     DateTime @default(now())
+
+  @@unique([employeeId, logDate, intervalStart])
+  @@index([employeeId])
+  @@index([logDate])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @db.Text
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, endpoint])
+  @@index([userId])
+}
+
+// Observability: Cron job execution logs
+model CronJobLog {
+  id               String   @id @default(cuid())
+  jobName          String // "attendance_sync" | "leads_sync" | "db_backup" | "log_cleanup"
+  status           String // "success" | "error"
+  durationMs       Int
+  recordsProcessed Int?
+  message          String?
+  error            String?  @db.Text
+  createdAt        DateTime @default(now())
+
+  @@index([jobName, createdAt])
+  @@index([createdAt])
+}
+
+// CRM reference masters (BD / Insurance forms — dropdowns)
+model HospitalMaster {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  address       String?  @db.Text
+  googleMapLink String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model DoctorMaster {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model TPAMaster {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model AnesthesiaMaster {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model InsuranceMaster {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+// Global app settings (key-value store)
+model AppSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+// --- Company P&L: IT projects, freelancers, department revenue, dynamic P&L entries ---
+
+model ITProject {
+  id             String          @id @default(cuid())
+  name           String
+  clientName     String?
+  description    String?         @db.Text
+  projectValue   Float           @default(0)
+  billingType    ITBillingType   @default(MONTHLY)
+  monthlyBilling Float?
+  startDate      DateTime?
+  endDate        DateTime?
+  status         ITProjectStatus @default(ACTIVE)
+  createdById    String
+  createdBy      User            @relation("ITProjectCreator", fields: [createdById], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  resources ITProjectResource[]
+  bookings  ITProjectBooking[]
+
+  @@index([status])
+  @@index([createdById])
+}
+
+model ITFreelancer {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  skill       String?
+  isActive    Boolean  @default(true)
+  createdById String
+  createdBy   User     @relation("ITFreelancerCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projectResources ITProjectResource[]
+
+  @@index([isActive])
+  @@index([createdById])
+}
+
+model ITProjectResource {
+  id                String                @id @default(cuid())
+  projectId         String
+  project           ITProject             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  resourceType      ITResourceType
+  employeeId        String?
+  employee          Employee?             @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  freelancerId      String?
+  freelancer        ITFreelancer?         @relation(fields: [freelancerId], references: [id], onDelete: SetNull)
+  allocationPercent Float                 @default(0) // 0-100 for salaried split
+  paymentType       ITResourcePaymentType @default(MONTHLY)
+  monthlyCost       Float                 @default(0)
+  oneTimeCost       Float                 @default(0)
+  startDate         DateTime?
+  endDate           DateTime?
+  isActive          Boolean               @default(true)
+  resourceName      String?
+  seatCostApplied   Boolean               @default(false)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([projectId])
+  @@index([employeeId])
+  @@index([freelancerId])
+}
+
+model ITProjectBooking {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     ITProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  month       Int
+  year        Int
+  amount      Float     @default(0)
+  notes       String?   @db.Text
+  createdById String
+  createdBy   User      @relation("ITProjectBookingCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([projectId, month, year])
+  @@index([month, year])
+}
+
+/// Partners / sources for Loan & Demat revenue (vendor-wise monthly amounts).
+model LoanDematVendor {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  revenues DepartmentRevenue[]
+
+  @@index([isActive, sortOrder, name])
+}
+
+model DepartmentRevenue {
+  id          String            @id @default(cuid())
+  department  RevenueDepartment
+  month       Int
+  year        Int
+  amount      Float             @default(0)
+  description String?
+  notes       String?           @db.Text
+  /// Set for LOAN_DEMAT rows tied to a vendor; null for legacy or non-vendor lines
+  vendorId    String?
+  vendor      LoanDematVendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User              @relation("DepartmentRevenueCreator", fields: [createdById], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([department, month, year])
+  @@index([department, vendorId, month, year])
+}
+
+model PnLCategory {
+  id            String          @id @default(cuid())
+  name          String
+  type          PnLCategoryType
+  isSystem      Boolean         @default(false)
+  sortOrder     Int             @default(0)
+  isActive      Boolean         @default(true)
+  /// Stable key for revenue sync: SURGERY, IT, LOAN_DEMAT, GOOGLE_ADS; expense: SALARY, SEAT_COST, etc.
+  sourceKey     String?
+  /// SURGERY | IT | LOAN_DEMAT | GOOGLE_ADS for department-scoped expenses; null for revenue rows and ad-hoc categories
+  departmentKey String?
+  createdById   String?
+  createdBy     User?           @relation("PnLCategoryCreator", fields: [createdById], references: [id])
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  entries PnLEntry[]
+
+  @@unique([sourceKey, departmentKey])
+  @@index([type])
+  @@index([isActive])
+  @@index([departmentKey])
+}
+
+/// Key-value P&L settings (e.g. default seat cost per employee per month)
+model PnLConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Float
+  updatedAt DateTime @updatedAt
+}
+
+model PnLEntry {
+  id           String      @id @default(cuid())
+  categoryId   String
+  category     PnLCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  month        Int
+  year         Int
+  amount       Float       @default(0)
+  notes        String?     @db.Text
+  isAutoFilled Boolean     @default(false)
+  createdById  String?
+  createdBy    User?       @relation("PnLEntryCreator", fields: [createdById], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([categoryId, month, year])
+  @@index([month, year])
+}
+
+model TargetPnLEntry {
+  id            String   @id @default(cuid())
+  departmentKey String
+  sourceKey     String
+  month         Int
+  year          Int
+  amount        Float    @default(0)
+  notes         String?  @db.Text
+  createdById   String?
+  createdBy     User?    @relation("TargetPnLEntryCreator", fields: [createdById], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([departmentKey, sourceKey, month, year])
+  @@index([month, year])
+  @@index([departmentKey])
+}
+
+// Observability: API request logs
+model RequestLog {
+  id         String   @id @default(cuid())
+  method     String
+  path       String
+  status     Int
+  durationMs Int
+  userId     String?
+  ip         String?
+  error      String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([path, createdAt])
+}

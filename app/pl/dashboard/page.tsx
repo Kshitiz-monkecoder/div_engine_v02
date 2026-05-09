@@ -1,0 +1,789 @@
+'use client'
+
+import { ProtectedRoute } from '@/components/protected-route'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { useQuery } from '@tanstack/react-query'
+import { apiGet } from '@/lib/api-client'
+import { Lead } from '@/hooks/use-leads'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import {
+  DollarSign,
+  TrendingUp,
+  FileText,
+  CheckCircle,
+  Users,
+  Calendar,
+  Activity,
+  CheckCircle2,
+  Settings2,
+  LayoutDashboard,
+} from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { CopyLeadRefButton } from '@/components/pipeline/copy-lead-ref-button'
+import { cn } from '@/lib/utils'
+import {
+  resolvePlRow,
+  formatPlDate,
+  formatPlMonth,
+  formatPlRupee,
+} from '@/lib/pl/resolve-pl-row'
+
+const LS_COLUMNS = 'pl-ledger-column-visibility'
+
+type Preset = 'today' | 'week' | 'mtd' | 'lastMonth' | 'custom'
+
+function fmtYmd(d: Date): string {
+  return d.toISOString().split('T')[0]
+}
+
+function getRangeForPreset(preset: Preset, customStart: string, customEnd: string): { start: string; end: string } {
+  const now = new Date()
+  if (preset === 'custom') {
+    return { start: customStart || fmtYmd(now), end: customEnd || fmtYmd(now) }
+  }
+  if (preset === 'today') {
+    return { start: fmtYmd(now), end: fmtYmd(now) }
+  }
+  if (preset === 'week') {
+    const d = new Date(now)
+    const day = d.getDay()
+    const diff = day === 0 ? -6 : 1 - day
+    d.setDate(d.getDate() + diff)
+    return { start: fmtYmd(d), end: fmtYmd(now) }
+  }
+  if (preset === 'mtd') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1)
+    return { start: fmtYmd(start), end: fmtYmd(now) }
+  }
+  const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const end = new Date(now.getFullYear(), now.getMonth(), 0)
+  return { start: fmtYmd(start), end: fmtYmd(end) }
+}
+
+type PipelineStats = {
+  admitted: number
+  surgeryScheduled: number
+  ipdDone: number
+  discharged: number
+}
+
+const DEFAULT_COLS: Record<string, boolean> = {
+  month: true,
+  manager: true,
+  bdm: true,
+  patient: true,
+  category: true,
+  treatment: true,
+  circle: false,
+  doctor: true,
+  hospital: true,
+  admissionDate: true,
+  surgeryDate: true,
+  paymentType: true,
+  status: true,
+  totalBill: true,
+  approvedAmount: true,
+  deductionPatient: true,
+  amountPaid: true,
+  hospitalSharePct: true,
+  hospitalShareAmt: true,
+  doctorCharges: true,
+  implant: true,
+  implantPaidBy: true,
+  instruments: true,
+  instrumentsPaidBy: true,
+  dc: true,
+  cab: true,
+  referral: true,
+  divya-engineSharePct: true,
+  divya-engineShareAmt: true,
+  netProfit: true,
+  remarks: true,
+  hospPayout: true,
+  docPayout: true,
+  invoice: true,
+}
+
+function loadColVisibility(): Record<string, boolean> {
+  if (typeof window === 'undefined') return { ...DEFAULT_COLS }
+  try {
+    const raw = localStorage.getItem(LS_COLUMNS)
+    if (!raw) return { ...DEFAULT_COLS }
+    const parsed = JSON.parse(raw) as Record<string, boolean>
+    // Only keep keys that are still part of DEFAULT_COLS — drops stale entries
+    // like `phone` from older saved state.
+    const merged: Record<string, boolean> = { ...DEFAULT_COLS }
+    for (const key of Object.keys(DEFAULT_COLS)) {
+      if (key in parsed) merged[key] = Boolean(parsed[key])
+    }
+    return merged
+  } catch {
+    return { ...DEFAULT_COLS }
+  }
+}
+
+export default function PLLedgerPage() {
+  const router = useRouter()
+  const [preset, setPreset] = useState<Preset>('mtd')
+  const [customStart, setCustomStart] = useState('')
+  const [customEnd, setCustomEnd] = useState('')
+  const [dateRange, setDateRange] = useState({ startDate: '', endDate: '' })
+  const [visibleCols, setVisibleCols] = useState<Record<string, boolean>>(DEFAULT_COLS)
+
+  useEffect(() => {
+    setVisibleCols(loadColVisibility())
+  }, [])
+
+  useEffect(() => {
+    const now = new Date()
+    setCustomEnd(fmtYmd(now))
+    const start = new Date(now.getFullYear(), now.getMonth(), 1)
+    setCustomStart(fmtYmd(start))
+  }, [])
+
+  useEffect(() => {
+    const { start, end } = getRangeForPreset(preset, customStart, customEnd)
+    setDateRange({ startDate: start, endDate: end })
+  }, [preset, customStart, customEnd])
+
+  const persistCols = useCallback((next: Record<string, boolean>) => {
+    setVisibleCols(next)
+    try {
+      localStorage.setItem(LS_COLUMNS, JSON.stringify(next))
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
+  const toggleCol = useCallback(
+    (id: string) => {
+      if (id === 'leadRef') return
+      persistCols({ ...visibleCols, [id]: !visibleCols[id] })
+    },
+    [visibleCols, persistCols]
+  )
+
+  const { data: records, isLoading } = useQuery<Lead[]>({
+    queryKey: ['pl', 'records', dateRange],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate,
+        pipelineStage: 'PL,COMPLETED',
+        dateField: 'surgery',
+      })
+      const leads = await apiGet<Lead[]>(`/api/leads?${params.toString()}`)
+      return leads.map((lead: Lead) => ({
+        ...lead,
+        plRecord: lead.plRecord || {
+          finalProfit: lead.netProfit || 0,
+          hospitalPayoutStatus: 'PENDING',
+          doctorPayoutStatus: 'PENDING',
+          divya-engineInvoiceStatus: 'PENDING',
+        },
+      }))
+    },
+    enabled: !!dateRange.startDate && !!dateRange.endDate,
+  })
+
+  const { data: pipelineStats } = useQuery<PipelineStats>({
+    queryKey: ['pl', 'pipeline-stats', dateRange],
+    queryFn: () =>
+      apiGet<PipelineStats>(
+        `/api/analytics/pl-pipeline-stats?startDate=${dateRange.startDate}&endDate=${dateRange.endDate}`
+      ),
+    enabled: !!dateRange.startDate && !!dateRange.endDate,
+  })
+
+  const totalProfit =
+    records?.reduce((sum: number, r: Lead) => sum + (r.plRecord?.finalProfit ?? r.plRecord?.divya-engineNetProfit ?? 0), 0) || 0
+  const avgTicketSize = records && records.length > 0 ? totalProfit / records.length : 0
+  const pendingPayouts =
+    records?.filter(
+      (r: Lead) =>
+        r.plRecord?.hospitalPayoutStatus === 'PENDING' || r.plRecord?.doctorPayoutStatus === 'PENDING'
+    ).length || 0
+
+  // Table only shows leads that have reached the discharge stage or beyond.
+  // Info cards above still reflect the full PL/COMPLETED dataset.
+  const tableRecords = useMemo(() => {
+    const afterDischarge = new Set([
+      'DISCHARGED',
+      'PL_PENDING',
+      'OUTSTANDING',
+      'CASH_DISCHARGED',
+    ])
+    return records?.filter((r) => afterDischarge.has((r as Lead).caseStage as unknown as string))
+  }, [records])
+
+  const visibleCount = useMemo(() => 1 + Object.values(visibleCols).filter(Boolean).length, [visibleCols])
+
+  const rupee = (n: number | null | undefined) =>
+    n != null && Number(n) !== 0 ? `₹${Number(n).toLocaleString('en-IN')}` : '—'
+
+  return (
+    <ProtectedRoute>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/35 to-indigo-50/45 p-6 dark:from-slate-950 dark:via-teal-950/20 dark:to-indigo-950/25">
+        <div className="mx-auto max-w-[1600px] space-y-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span
+                className="mt-1 inline-flex h-10 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-teal-500 to-indigo-600 shadow-sm"
+                aria-hidden
+              />
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-teal-800 via-cyan-800 to-indigo-800 bg-clip-text text-transparent dark:from-teal-200 dark:via-cyan-200 dark:to-indigo-200">
+                  P/L Ledger
+                </h1>
+                <p className="text-muted-foreground mt-1">Profit &amp; loss entries by surgery date</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="border-indigo-200 bg-indigo-50/80 text-indigo-900 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-100 dark:hover:bg-indigo-950/60"
+              >
+                <Link href="/pl/surgery-dashboard" className="gap-2">
+                  <LayoutDashboard className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  Surgery dashboard
+                </Link>
+              </Button>
+              <div className="flex flex-wrap gap-1 rounded-lg border border-teal-200/60 bg-teal-50/70 p-1 shadow-sm dark:border-teal-800/40 dark:bg-teal-950/30">
+                {(
+                  [
+                    ['today', 'Today'],
+                    ['week', 'This week'],
+                    ['mtd', 'MTD'],
+                    ['lastMonth', 'Last month'],
+                    ['custom', 'Custom'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant={preset === key ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-8"
+                    onClick={() => setPreset(key)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              {preset === 'custom' && (
+                <div className="flex gap-2">
+                  <Input
+                    type="date"
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    className="w-[140px]"
+                  />
+                  <Input
+                    type="date"
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    className="w-[140px]"
+                  />
+                </div>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 border-slate-300 bg-background/90 dark:border-slate-600"
+                  >
+                    <Settings2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    Columns
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 max-h-[min(70vh,420px)] overflow-y-auto">
+                  <DropdownMenuLabel>Visible columns</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuCheckboxItem checked disabled>
+                    Lead ref (always on)
+                  </DropdownMenuCheckboxItem>
+                  {[
+                    ['month', 'Month'],
+                    ['manager', 'Manager'],
+                    ['bdm', 'BDM'],
+                    ['patient', 'Patient'],
+                    ['category', 'Category'],
+                    ['treatment', 'Treatment'],
+                    ['circle', 'Circle'],
+                    ['doctor', 'Doctor'],
+                    ['hospital', 'Hospital'],
+                    ['admissionDate', 'Admission date'],
+                    ['surgeryDate', 'Surgery date'],
+                    ['paymentType', 'Payment type'],
+                    ['status', 'Status'],
+                    ['totalBill', 'Total bill'],
+                    ['approvedAmount', 'Approved amount'],
+                    ['deductionPatient', 'Deduction (patient)'],
+                    ['amountPaid', 'Amount paid'],
+                    ['hospitalSharePct', 'Hospital %'],
+                    ['hospitalShareAmt', 'Hospital share'],
+                    ['doctorCharges', 'Doctor fee'],
+                    ['implant', 'Implant'],
+                    ['implantPaidBy', 'Implant by'],
+                    ['instruments', 'Instrument'],
+                    ['instrumentsPaidBy', 'Instrument by'],
+                    ['dc', 'D&C'],
+                    ['cab', 'Cab'],
+                    ['referral', 'Referral'],
+                    ['divya-engineSharePct', 'Med %'],
+                    ['divya-engineShareAmt', 'Med share'],
+                    ['netProfit', 'Net profit'],
+                    ['remarks', 'Remarks'],
+                    ['hospPayout', 'Hospital payout'],
+                    ['docPayout', 'Doctor payout'],
+                    ['invoice', 'Invoice'],
+                  ].map(([id, label]) => (
+                    <DropdownMenuCheckboxItem
+                      key={id}
+                      checked={visibleCols[id] ?? false}
+                      onCheckedChange={() => toggleCol(id)}
+                    >
+                      {label}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-indigo-500',
+                'bg-gradient-to-br from-indigo-50/90 to-card dark:from-indigo-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-indigo-900/90 dark:text-indigo-100/90">Admitted</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                  <Users className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-indigo-950 dark:text-indigo-50">
+                  {pipelineStats?.admitted ?? '—'}
+                </div>
+                <p className="text-xs text-indigo-800/70 dark:text-indigo-200/70 mt-1">By admission date</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-violet-500',
+                'bg-gradient-to-br from-violet-50/90 to-card dark:from-violet-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-violet-900/90 dark:text-violet-100/90">Surgeries scheduled</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                  <Calendar className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-violet-950 dark:text-violet-50">
+                  {pipelineStats?.surgeryScheduled ?? '—'}
+                </div>
+                <p className="text-xs text-violet-800/70 dark:text-violet-200/70 mt-1">Expected surgery date</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-cyan-500',
+                'bg-gradient-to-br from-cyan-50/90 to-card dark:from-cyan-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-cyan-900/90 dark:text-cyan-100/90">IPD done</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+                  <Activity className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-cyan-950 dark:text-cyan-50">
+                  {pipelineStats?.ipdDone ?? '—'}
+                </div>
+                <p className="text-xs text-cyan-800/70 dark:text-cyan-200/70 mt-1">Status update in range</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-emerald-500',
+                'bg-gradient-to-br from-emerald-50/90 to-card dark:from-emerald-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-emerald-900/90 dark:text-emerald-100/90">Discharged</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-50">
+                  {pipelineStats?.discharged ?? '—'}
+                </div>
+                <p className="text-xs text-emerald-800/70 dark:text-emerald-200/70 mt-1">Discharge date</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-emerald-600',
+                'bg-gradient-to-br from-emerald-50/90 to-card dark:from-emerald-950/40 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-emerald-900/90 dark:text-emerald-100/90">Total net profit</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
+                  <DollarSign className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-50">
+                  ₹{totalProfit.toLocaleString('en-IN')}
+                </div>
+                <p className="text-xs text-emerald-800/70 dark:text-emerald-200/70 mt-1">In filtered rows</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-teal-500',
+                'bg-gradient-to-br from-teal-50/90 to-card dark:from-teal-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-teal-900/90 dark:text-teal-100/90">Avg ticket size</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300">
+                  <TrendingUp className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-teal-950 dark:text-teal-50">
+                  ₹{avgTicketSize.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                </div>
+                <p className="text-xs text-teal-800/70 dark:text-teal-200/70 mt-1">Average per case</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-amber-500',
+                'bg-gradient-to-br from-amber-50/90 to-card dark:from-amber-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-amber-900/90 dark:text-amber-100/90">Pending payouts</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                  <FileText className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-amber-950 dark:text-amber-50">{pendingPayouts}</div>
+                <p className="text-xs text-amber-800/70 dark:text-amber-200/70 mt-1">Hospital or doctor pending</p>
+              </CardContent>
+            </Card>
+            <Card
+              className={cn(
+                'overflow-hidden border-0 shadow-md border-l-4 border-l-blue-500',
+                'bg-gradient-to-br from-blue-50/90 to-card dark:from-blue-950/35 dark:to-card'
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-blue-900/90 dark:text-blue-100/90">Total cases</CardTitle>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300">
+                  <CheckCircle className="h-4 w-4" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold tabular-nums text-blue-950 dark:text-blue-50">{records?.length || 0}</div>
+                <p className="text-xs text-blue-800/70 dark:text-blue-200/70 mt-1">P/L rows in period</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="overflow-hidden border-teal-200/50 shadow-lg dark:border-teal-800/40">
+            <CardHeader className="border-b bg-gradient-to-r from-teal-500/12 via-indigo-500/10 to-transparent pb-4">
+              <CardTitle className="text-lg text-teal-950 dark:text-teal-100">P/L records</CardTitle>
+              <CardDescription>Click a row to edit. Filtered by surgery date (lead or P/L record).</CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              {isLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Loading…</div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-b border-teal-200/50 bg-teal-50/60 hover:bg-teal-50/60 dark:border-teal-800/35 dark:bg-teal-950/30">
+                      <TableHead className="min-w-[140px] font-semibold text-teal-950 dark:text-teal-100">Lead ref</TableHead>
+                      {visibleCols.month && <TableHead>Month</TableHead>}
+                      {visibleCols.manager && <TableHead>Manager</TableHead>}
+                      {visibleCols.bdm && <TableHead>BDM</TableHead>}
+                      {visibleCols.patient && <TableHead>Patient</TableHead>}
+                      {visibleCols.category && <TableHead>Category</TableHead>}
+                      {visibleCols.treatment && <TableHead>Treatment</TableHead>}
+                      {visibleCols.circle && <TableHead>Circle</TableHead>}
+                      {visibleCols.doctor && <TableHead>Doctor</TableHead>}
+                      {visibleCols.hospital && <TableHead>Hospital</TableHead>}
+                      {visibleCols.admissionDate && <TableHead>Admission</TableHead>}
+                      {visibleCols.surgeryDate && <TableHead>Surgery</TableHead>}
+                      {visibleCols.paymentType && <TableHead>Payment</TableHead>}
+                      {visibleCols.status && <TableHead>Status</TableHead>}
+                      {visibleCols.totalBill && <TableHead>Total bill</TableHead>}
+                      {visibleCols.approvedAmount && <TableHead>Approved amount</TableHead>}
+                      {visibleCols.deductionPatient && <TableHead>Deduction (patient)</TableHead>}
+                      {visibleCols.amountPaid && <TableHead>Amount paid</TableHead>}
+                      {visibleCols.hospitalSharePct && <TableHead>Hosp %</TableHead>}
+                      {visibleCols.hospitalShareAmt && <TableHead>Hosp share</TableHead>}
+                      {visibleCols.doctorCharges && <TableHead>Doctor fee</TableHead>}
+                      {visibleCols.implant && <TableHead>Implant</TableHead>}
+                      {visibleCols.implantPaidBy && <TableHead>Implant by</TableHead>}
+                      {visibleCols.instruments && <TableHead>Instrument</TableHead>}
+                      {visibleCols.instrumentsPaidBy && <TableHead>Instr. by</TableHead>}
+                      {visibleCols.dc && <TableHead>D&amp;C</TableHead>}
+                      {visibleCols.cab && <TableHead>Cab</TableHead>}
+                      {visibleCols.referral && <TableHead>Referral</TableHead>}
+                      {visibleCols.divya-engineSharePct && <TableHead>Med %</TableHead>}
+                      {visibleCols.divya-engineShareAmt && <TableHead>Med share</TableHead>}
+                      {visibleCols.netProfit && <TableHead>Net profit</TableHead>}
+                      {visibleCols.remarks && <TableHead>Remarks</TableHead>}
+                      {visibleCols.hospPayout && <TableHead>Hosp payout</TableHead>}
+                      {visibleCols.docPayout && <TableHead>Dr payout</TableHead>}
+                      {visibleCols.invoice && <TableHead>Invoice</TableHead>}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {tableRecords?.map((record) => {
+                      const pl = record.plRecord as Record<string, unknown> | undefined
+                      const resolved = resolvePlRow(record as unknown as Record<string, unknown>)
+                      const paidBy = (v: unknown) => (v === 'HOSPITAL' ? 'Hospital' : v === 'MEDIEND' ? 'Divya Engine' : '—')
+
+                      return (
+                        <TableRow
+                          key={record.id}
+                          className="cursor-pointer border-b border-slate-100/80 transition-colors hover:bg-teal-50/50 dark:border-slate-800/50 dark:hover:bg-teal-950/20"
+                          onClick={() => router.push(`/pl/record/${record.id}`)}
+                        >
+                          <TableCell className="whitespace-nowrap">
+                            <div className="flex items-center gap-0.5">
+                              <span className="truncate max-w-[120px]" title={String(record.leadRef ?? '')}>
+                                {record.leadRef ?? '—'}
+                              </span>
+                              {record.leadRef && (
+                                <CopyLeadRefButton leadRef={String(record.leadRef)} className="h-7 w-7" />
+                              )}
+                            </div>
+                          </TableCell>
+                          {visibleCols.month && (
+                            <TableCell className="whitespace-nowrap">{formatPlMonth(resolved.month)}</TableCell>
+                          )}
+                          {visibleCols.manager && (
+                            <TableCell className="whitespace-nowrap">{resolved.manager ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.bdm && (
+                            <TableCell className="whitespace-nowrap">{resolved.bdm ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.patient && (
+                            <TableCell className="whitespace-nowrap">{resolved.patient ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.category && (
+                            <TableCell className="whitespace-nowrap">{resolved.category ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.treatment && (
+                            <TableCell className="whitespace-nowrap">{resolved.treatment ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.circle && (
+                            <TableCell className="whitespace-nowrap">{String(record.circle || '') || '—'}</TableCell>
+                          )}
+                          {visibleCols.doctor && (
+                            <TableCell className="whitespace-nowrap">{resolved.doctor ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.hospital && (
+                            <TableCell className="whitespace-nowrap">{resolved.hospital ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.admissionDate && (
+                            <TableCell className="whitespace-nowrap">{formatPlDate(resolved.admission)}</TableCell>
+                          )}
+                          {visibleCols.surgeryDate && (
+                            <TableCell className="whitespace-nowrap">{formatPlDate(resolved.surgery)}</TableCell>
+                          )}
+                          {visibleCols.paymentType && (
+                            <TableCell className="whitespace-nowrap">{resolved.paymentType ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.status && (
+                            <TableCell className="whitespace-nowrap">{resolved.status ?? '—'}</TableCell>
+                          )}
+                          {visibleCols.totalBill && (
+                            <TableCell className="whitespace-nowrap">{formatPlRupee(resolved.totalBill)}</TableCell>
+                          )}
+                          {visibleCols.approvedAmount && (
+                            <TableCell className="whitespace-nowrap">{formatPlRupee(resolved.approvedAmount)}</TableCell>
+                          )}
+                          {visibleCols.deductionPatient && (
+                            <TableCell className="whitespace-nowrap">{formatPlRupee(resolved.deductionPatient)}</TableCell>
+                          )}
+                          {visibleCols.amountPaid && (
+                            <TableCell className="whitespace-nowrap">
+                              {formatPlRupee(
+                                (resolved.approvedAmount ?? 0) + (resolved.deductionPatient ?? 0) || null
+                              )}
+                            </TableCell>
+                          )}
+                          {visibleCols.hospitalSharePct && (
+                            <TableCell className="whitespace-nowrap">
+                              {pl?.hospitalSharePct != null ? `${pl.hospitalSharePct}%` : '—'}
+                            </TableCell>
+                          )}
+                          {visibleCols.hospitalShareAmt && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.hospitalShareAmount != null ? Number(pl.hospitalShareAmount) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.doctorCharges && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.doctorCharges != null ? Number(pl.doctorCharges) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.implant && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.implantCost != null ? Number(pl.implantCost) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.implantPaidBy && (
+                            <TableCell className="whitespace-nowrap">{paidBy(pl?.implantPaidBy)}</TableCell>
+                          )}
+                          {visibleCols.instruments && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.instrumentsCost != null ? Number(pl.instrumentsCost) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.instrumentsPaidBy && (
+                            <TableCell className="whitespace-nowrap">{paidBy(pl?.instrumentsPaidBy)}</TableCell>
+                          )}
+                          {visibleCols.dc && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.dcCharges != null ? Number(pl.dcCharges) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.cab && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.cabCharges != null ? Number(pl.cabCharges) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.referral && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.referralAmount != null ? Number(pl.referralAmount) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.divya-engineSharePct && (
+                            <TableCell className="whitespace-nowrap">
+                              {pl?.divya-engineSharePct != null ? `${pl.divya-engineSharePct}%` : '—'}
+                            </TableCell>
+                          )}
+                          {visibleCols.divya-engineShareAmt && (
+                            <TableCell className="whitespace-nowrap">
+                              {rupee(pl?.divya-engineShareAmount != null ? Number(pl.divya-engineShareAmount) : null)}
+                            </TableCell>
+                          )}
+                          {visibleCols.netProfit && (
+                            <TableCell className="whitespace-nowrap font-medium">
+                              ₹
+                              {(
+                                record.plRecord?.finalProfit ??
+                                record.plRecord?.divya-engineNetProfit ??
+                                record.netProfit ??
+                                0
+                              ).toLocaleString('en-IN')}
+                            </TableCell>
+                          )}
+                          {visibleCols.remarks && (
+                            <TableCell
+                              className="whitespace-nowrap max-w-[120px] truncate"
+                              title={(pl?.remarks as string) || ''}
+                            >
+                              {(pl?.remarks as string) || '—'}
+                            </TableCell>
+                          )}
+                          {visibleCols.hospPayout && (
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  record.plRecord?.hospitalPayoutStatus === 'PAID'
+                                    ? 'default'
+                                    : record.plRecord?.hospitalPayoutStatus === 'PARTIAL'
+                                      ? 'secondary'
+                                      : 'outline'
+                                }
+                              >
+                                {record.plRecord?.hospitalPayoutStatus || 'PENDING'}
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleCols.docPayout && (
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  record.plRecord?.doctorPayoutStatus === 'PAID'
+                                    ? 'default'
+                                    : record.plRecord?.doctorPayoutStatus === 'PARTIAL'
+                                      ? 'secondary'
+                                      : 'outline'
+                                }
+                              >
+                                {record.plRecord?.doctorPayoutStatus || 'PENDING'}
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleCols.invoice && (
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  record.plRecord?.divya-engineInvoiceStatus === 'PAID'
+                                    ? 'default'
+                                    : record.plRecord?.divya-engineInvoiceStatus === 'SENT'
+                                      ? 'secondary'
+                                      : 'outline'
+                                }
+                              >
+                                {record.plRecord?.divya-engineInvoiceStatus || 'PENDING'}
+                              </Badge>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      )
+                    })}
+                    {(!tableRecords || tableRecords.length === 0) && (
+                      <TableRow>
+                        <TableCell colSpan={visibleCount} className="text-center text-muted-foreground py-8">
+                          No P/L records found
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </ProtectedRoute>
+  )
+}

@@ -1,0 +1,192 @@
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getSessionFromRequest } from '@/lib/session'
+import { canMutateLead } from '@/lib/lead-access-api'
+import { errorResponse, successResponse, unauthorizedResponse } from '@/lib/api-utils'
+import { postCaseChatSystemMessage } from '@/lib/case-chat'
+import { z } from 'zod'
+import { CaseStage, IpdStatus } from '@/generated/prisma/client'
+
+const ipdMarkSchema = z.object({
+  status: z.enum(['ADMITTED_DONE', 'IPD_DONE', 'POSTPONED', 'CANCELLED', 'DISCHARGED']),
+  reason: z.string().optional(),
+  newSurgeryDate: z.string().optional(),
+  dischargeDate: z.string().optional(),
+  notes: z.string().optional(),
+})
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const user = getSessionFromRequest(request)
+    if (!user) {
+      return unauthorizedResponse()
+    }
+
+    if (user.role !== 'BD' && user.role !== 'TEAM_LEAD' && user.role !== 'ADMIN') {
+      return errorResponse('Forbidden: Only BD / TL can mark IPD status', 403)
+    }
+
+    const { id: leadId } = await params
+    const body = await request.json()
+    const data = ipdMarkSchema.parse(body)
+
+    // Check if lead exists
+    const lead = await prisma.lead.findUnique({
+      where: { id: leadId },
+      include: {
+        admissionRecord: true,
+      },
+    })
+
+    if (!lead) {
+      return errorResponse('Lead not found', 404)
+    }
+
+    if (!(await canMutateLead(user, lead.bdId))) {
+      return errorResponse('Forbidden', 403)
+    }
+
+    const isCashFlow = lead.flowType === 'CASH'
+    const allowedStages: CaseStage[] = isCashFlow
+      ? [CaseStage.CASH_APPROVED, CaseStage.CASH_IPD_SUBMITTED]
+      : [CaseStage.INITIATED]
+
+    if (!allowedStages.includes(lead.caseStage)) {
+      return errorResponse(`Cannot mark IPD status. Current stage: ${lead.caseStage}.`, 400)
+    }
+
+    if (!lead.admissionRecord) {
+      return errorResponse('Admission record not found', 400)
+    }
+
+    // Validate conditional fields based on status
+    if (data.status === 'POSTPONED') {
+      if (!data.reason?.trim()) {
+        return errorResponse('Reason is required for postponed status', 400)
+      }
+      if (!data.newSurgeryDate?.trim()) {
+        return errorResponse('New surgery date is required for postponed status', 400)
+      }
+    }
+
+    if (data.status === 'CANCELLED') {
+      if (!data.reason?.trim()) {
+        return errorResponse('Reason is required for cancelled status', 400)
+      }
+    }
+
+    if (data.status === 'DISCHARGED') {
+      if (!data.dischargeDate?.trim()) {
+        return errorResponse('Discharge date is required for discharged status', 400)
+      }
+    }
+
+    // Update admission record with IPD status
+    const updateData: Record<string, any> = {
+      ipdStatus: data.status,
+      ipdStatusReason: data.reason?.trim() || undefined,
+      ipdStatusUpdatedAt: new Date(),
+      ipdStatusNotes: data.notes?.trim() || undefined,
+    }
+
+    if (data.status === 'POSTPONED' && data.newSurgeryDate) {
+      updateData.newSurgeryDate = new Date(data.newSurgeryDate)
+    }
+
+    if (data.status === 'DISCHARGED' && data.dischargeDate) {
+      updateData.ipdDischargeDate = new Date(data.dischargeDate)
+    }
+
+    const admission = await prisma.admissionRecord.update({
+      where: { leadId },
+      data: updateData,
+    })
+
+    // Update case stage based on status and flow type
+    const leadUpdateData: Record<string, any> = {}
+    let toStage: CaseStage = lead.caseStage
+
+    if (isCashFlow) {
+      if (data.status === 'IPD_DONE' || data.status === 'ADMITTED_DONE') {
+        toStage = CaseStage.CASH_IPD_DONE
+        leadUpdateData.caseStage = CaseStage.CASH_IPD_DONE
+      } else if (data.status === 'DISCHARGED') {
+        toStage = CaseStage.CASH_DISCHARGED
+        leadUpdateData.caseStage = CaseStage.CASH_DISCHARGED
+      }
+    } else {
+      if (data.status === 'DISCHARGED') {
+        toStage = CaseStage.DISCHARGED
+        leadUpdateData.caseStage = CaseStage.DISCHARGED
+      }
+    }
+
+    if (Object.keys(leadUpdateData).length > 0) {
+      await prisma.lead.update({
+        where: { id: leadId },
+        data: leadUpdateData,
+      })
+    }
+
+    // Create stage history entry (only if stage changed)
+    if (toStage !== lead.caseStage) {
+      await prisma.caseStageHistory.create({
+        data: {
+          leadId,
+          fromStage: lead.caseStage,
+          toStage,
+          changedById: user.id,
+          note: `IPD status: ${data.status}${data.reason ? ` - ${data.reason}` : ''}`,
+        },
+      })
+    }
+
+    // Post case chat message
+    const statusMessages: Record<string, string> = {
+      ADMITTED_DONE: 'Patient admitted.',
+      IPD_DONE: 'Surgery confirmed done.',
+      POSTPONED: `Surgery postponed - ${data.reason || 'No reason provided'}. New surgery date: ${data.newSurgeryDate}`,
+      CANCELLED: `Case cancelled - ${data.reason || 'No reason provided'}`,
+      DISCHARGED: `Patient discharged on ${data.dischargeDate}`,
+    }
+
+    await postCaseChatSystemMessage(leadId, `BD marked IPD status: ${statusMessages[data.status]}`)
+
+    // Notify Insurance team
+    const insuranceUsers = await prisma.user.findMany({
+      where: {
+        role: 'INSURANCE_HEAD',
+      },
+    })
+
+    const titleMap: Record<string, string> = {
+      ADMITTED_DONE: 'Patient Admitted',
+      IPD_DONE: 'Surgery Done',
+      POSTPONED: 'Surgery Postponed',
+      CANCELLED: 'Case Cancelled',
+      DISCHARGED: 'Patient Discharged',
+    }
+
+    await prisma.notification.createMany({
+      data: insuranceUsers.map((insuranceUser) => ({
+        userId: insuranceUser.id,
+        type: 'INITIATED', // Using INITIATED as a fallback since IPD_MARKED is not in enum
+        title: titleMap[data.status],
+        message: `IPD status updated for ${lead.patientName} (${lead.leadRef}): ${data.status}`,
+        link: `/patient/${leadId}`,
+        relatedId: admission.id,
+      })),
+    })
+
+    return successResponse(admission, `IPD status marked as ${data.status} successfully`)
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return errorResponse('Invalid request data: ' + error.errors.map(e => e.message).join(', '), 400)
+    }
+    console.error('Error marking IPD status:', error)
+    return errorResponse('Failed to mark IPD status', 500)
+  }
+}

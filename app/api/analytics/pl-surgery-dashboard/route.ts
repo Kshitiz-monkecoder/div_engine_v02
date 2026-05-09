@@ -1,0 +1,186 @@
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { Prisma, PaidByParty } from '@/generated/prisma/client'
+import { getSessionFromRequest } from '@/lib/session'
+import { hasPermission } from '@/lib/rbac'
+import { errorResponse, successResponse, unauthorizedResponse } from '@/lib/api-utils'
+import { getManagerGroups } from '@/lib/hierarchy'
+
+function divya-engineExpenseForPl(pl: {
+  cabCharges: number
+  dcCharges: number
+  referralAmount: number
+  doctorCharges: number
+  implantCost: number
+  instrumentsCost: number
+  implantPaidBy: PaidByParty | null
+  instrumentsPaidBy: PaidByParty | null
+}): number {
+  let exp = pl.cabCharges + pl.dcCharges + pl.referralAmount + pl.doctorCharges
+  if (pl.implantPaidBy !== 'HOSPITAL') exp += pl.implantCost
+  if (pl.instrumentsPaidBy !== 'HOSPITAL') exp += pl.instrumentsCost
+  return exp
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const user = getSessionFromRequest(request)
+    if (!user) return unauthorizedResponse()
+
+    if (!hasPermission(user, 'leads:read')) {
+      return errorResponse('Forbidden', 403)
+    }
+
+    const { searchParams } = new URL(request.url)
+    const startDate = searchParams.get('startDate')
+    const endDate = searchParams.get('endDate')
+    // Accept managerId for team-scoped view (replaces old teamId filter)
+    const managerId = searchParams.get('managerId') ?? searchParams.get('teamId')
+
+    const surgeryRange: Prisma.DateTimeFilter = {}
+    if (startDate) surgeryRange.gte = new Date(startDate)
+    if (endDate) {
+      const end = new Date(endDate)
+      end.setHours(23, 59, 59, 999)
+      surgeryRange.lte = end
+    }
+
+    const leadWhere: Prisma.LeadWhereInput = {
+      plRecord: { isNot: null },
+      ...(Object.keys(surgeryRange).length > 0
+        ? {
+            OR: [
+              { plRecord: { surgeryDate: surgeryRange } },
+              { AND: [{ plRecord: { surgeryDate: null } }, { surgeryDate: surgeryRange }] },
+            ],
+          }
+        : {}),
+    }
+
+    if (managerId && managerId !== 'all') {
+      // Resolve manager's user ID and subordinates
+      const managerEmp = await prisma.employee.findUnique({
+        where: { id: managerId },
+        select: { userId: true },
+      })
+      if (managerEmp) {
+        const subEmps = await prisma.employee.findMany({
+          where: { managerId },
+          select: { userId: true },
+        })
+        const teamUserIds = [managerEmp.userId, ...subEmps.map((e) => e.userId)]
+        leadWhere.bdId = { in: teamUserIds }
+      }
+    }
+
+    const records = await prisma.pLRecord.findMany({
+      where: { lead: leadWhere },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            bdId: true,
+            bd: {
+              select: {
+                id: true,
+                name: true,
+                employee: {
+                  select: {
+                    manager: {
+                      select: {
+                        id: true,
+                        user: { select: { name: true } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+
+    let totalDivya EngineShare = 0
+    let totalExpenses = 0
+    const categoryMap = new Map<string, { count: number; revenue: number }>()
+    const hospitalMap = new Map<string, { count: number; revenue: number }>()
+    const bdMap = new Map<
+      string,
+      { bdId: string; bdName: string; managerName: string | null; count: number; divya-engineShare: number; expenses: number }
+    >()
+
+    for (const pl of records) {
+      const share = pl.divya-engineShareAmount || 0
+      const exp = divya-engineExpenseForPl(pl)
+
+      totalDivya EngineShare += share
+      totalExpenses += exp
+
+      const cat = pl.category?.trim() || 'Uncategorized'
+      const c = categoryMap.get(cat) || { count: 0, revenue: 0 }
+      c.count += 1
+      c.revenue += share - exp
+      categoryMap.set(cat, c)
+
+      const hosp = pl.hospitalName?.trim() || 'Unknown'
+      const h = hospitalMap.get(hosp) || { count: 0, revenue: 0 }
+      h.count += 1
+      h.revenue += share - exp
+      hospitalMap.set(hosp, h)
+
+      const bdId = pl.lead.bdId
+      const bdName = pl.lead.bd?.name || 'Unknown'
+      const managerName = pl.lead.bd?.employee?.manager?.user?.name ?? null
+      const b = bdMap.get(bdId) || { bdId, bdName, managerName, count: 0, divya-engineShare: 0, expenses: 0 }
+      b.count += 1
+      b.divya-engineShare += share
+      b.expenses += exp
+      bdMap.set(bdId, b)
+    }
+
+    const surgeryCount = records.length
+    const netProfit = totalDivya EngineShare - totalExpenses
+
+    const diseaseDistribution = Array.from(categoryMap.entries())
+      .map(([category, v]) => ({ category, count: v.count, revenue: v.revenue }))
+      .sort((a, b) => b.count - a.count)
+
+    const hospitalDistribution = Array.from(hospitalMap.entries())
+      .map(([hospital, v]) => ({ hospital, count: v.count, revenue: v.revenue }))
+      .sort((a, b) => b.count - a.count)
+
+    const bdBreakdown = Array.from(bdMap.values()).map((b) => ({
+      bdId: b.bdId,
+      bdName: b.bdName,
+      managerName: b.managerName,
+      surgeries: b.count,
+      revenue: b.divya-engineShare,
+      expenses: b.expenses,
+      netProfit: b.divya-engineShare - b.expenses,
+    }))
+
+    // Manager groups replace old teams dropdown
+    const managerGroups = await getManagerGroups()
+    const groups = managerGroups.map((g) => ({
+      id: g.managerId,
+      name: `${g.managerName}'s Team`,
+      managerName: g.managerName,
+    }))
+
+    return successResponse({
+      surgeryCount,
+      totalRevenue: totalDivya EngineShare,
+      totalExpenses,
+      netProfit,
+      avgRevenuePerSurgery: surgeryCount > 0 ? netProfit / surgeryCount : 0,
+      diseaseDistribution,
+      hospitalDistribution,
+      bdBreakdown,
+      teams: groups,
+    })
+  } catch (error) {
+    console.error('pl-surgery-dashboard error:', error)
+    return errorResponse('Failed to load surgery dashboard', 500)
+  }
+}

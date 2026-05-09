@@ -1,0 +1,398 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: mediend_crm
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mediend_crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Blue/green app slots for zero-downtime deploys.
+  # Nginx on the host proxies to whichever slot is live.
+  # Only one runs at a time; deploy.sh swaps between them.
+  app-blue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        DEPLOY_COMMIT: ${DEPLOY_COMMIT:-unknown}
+        DEPLOY_TIME: ${DEPLOY_TIME:-unknown}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://workspace.mediend.com}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app-green:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        DEPLOY_COMMIT: ${DEPLOY_COMMIT:-unknown}
+        DEPLOY_TIME: ${DEPLOY_TIME:-unknown}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://workspace.mediend.com}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3100:3000"
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    restart: always
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+
+  # One-off: seed CRM master dropdown data (hospitals, doctors, TPAs, anesthesia) from app/bd-insurance-dropdowns.txt
+  # Requires migrations applied so HospitalMaster / DoctorMaster / TPAMaster / AnesthesiaMaster tables exist.
+  # Usage: docker compose --profile tools run --rm seed-master-data
+  seed-master-data:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "db:seed:masters"]
+
+  # One-off: run Prisma migrations (apply all pending migrations)
+  # Usage: docker compose --profile tools run --rm migrate-deploy
+  # Fallback when Bun image cannot be pulled (Docker Hub timeout): use migrate-deploy-node instead
+  migrate-deploy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bunx", "prisma", "migrate", "deploy"]
+
+  # Same as migrate-deploy but uses Node.js (no Bun). Use when Docker Hub times out pulling oven/bun.
+  # Usage: docker compose --profile tools run --rm --build migrate-deploy-node
+  migrate-deploy-node:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+
+  # One-off: run case-stages migration (same env as app, then exit)
+  # Usage: docker compose run --rm migrate
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+
+  # One-off: seed users/employees from JSON and update BD number map
+  # Usage: docker compose --profile tools run --rm -v "$(pwd)/csvjson(5).json:/app/csvjson(5).json" seed
+  # Or with custom path: docker compose --profile tools run --rm -v "$(pwd)/path/to/file.json:/app/employees.json" seed npx tsx scripts/seed-employees-from-json.ts /app/employees.json
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/seed-employees-from-json.ts"]
+    # Mount JSON and run. Custom path: docker compose run --rm seed -- /app/other.json
+
+  # One-off: seed holidays from app/holidays.json
+  # Usage: docker compose --profile tools run --rm seed-holidays
+  seed-holidays:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["npx", "tsx", "scripts/seed-holidays.ts"]
+
+  # One-off: sync leads from MySQL
+  # Usage: docker compose --profile tools run --rm sync-leads -- --from 2025-01-01
+  # Full re-sync (server): docker compose --profile tools run --rm sync-leads -- --from 2020-01-01
+  sync-leads:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/sync-mysql-leads.ts"]
+
+  # One-off: backfill numeric source/campaign names with resolved strings
+  # Usage: docker compose --profile tools run --rm backfill-sources
+  backfill-sources:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/backfill-source-names.ts"]
+
+  # One-off: sync historic attendance
+  # Usage: docker compose --profile tools run --rm sync-attendance -- --from 2025-01-01
+  sync-attendance:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/sync-historic-attendance.ts"]
+
+  # One-off: fix lead circles from MySQL (set circle string from MySQL Circle column)
+  # Usage: docker compose --profile tools run --rm fix-lead-circles
+  # Dry run: docker compose --profile tools run --rm fix-lead-circles -- --dry-run
+  fix-lead-circles:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/fix-lead-circles.ts"]
+
+  # One-off: remap lead category and circle from numeric IDs to text (historic data)
+  # Usage: docker compose --profile tools run --rm fix-lead-categories-circles
+  # Dry run: docker compose --profile tools run --rm fix-lead-categories-circles -- --dry-run
+  fix-lead-categories-circles:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/fix-lead-categories-circles.ts"]
+
+  # One-off: seed InsuranceMaster and TPAMaster companies
+  # Usage: docker compose --profile tools run --rm seed-insurance-tpa
+  seed-insurance-tpa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/seed-insurance-tpa.ts"]
+
+  # One-off: backfill leadDate from createdDate for existing leads
+  # Usage: docker compose --profile tools run --rm backfill-lead-date
+  backfill-lead-date:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/backfill-lead-date.ts"]
+
+  # One-off: backfill PLRecord + DischargeSheet people/case/date/billing fields
+  # from Lead + AdmissionRecord for historical rows. Only fills empty fields;
+  # never overwrites manual PL edits.
+  # Dry run: docker compose --profile tools run --rm backfill-pl-records -- --dry-run
+  # Live:    docker compose --profile tools run --rm backfill-pl-records
+  backfill-pl-records:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/backfill-pl-records.ts"]
+
+  # One-off: backfill conversionDate for IPD Done leads that have no surgery/admission date
+  # Usage: docker compose --profile tools run --rm backfill-conversion-dates
+  backfill-conversion-dates:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/backfill-conversion-dates.ts"]
+
+  # One-off: import historical IPD PNL data from CSV
+  # Usage: docker compose --profile tools run --rm import-ipd-pnl
+  # Dry run: docker compose --profile tools run --rm import-ipd-pnl -- --dry-run
+  import-ipd-pnl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/import-ipd-pnl-csv.ts"]
+
+  # One-off: migrate lead pipeline stages and conversion dates from status
+  # Usage: docker compose --profile tools run --rm migrate-lead-pipeline
+  migrate-lead-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint: ["bun", "run", "scripts/migrate-lead-pipeline-stages.ts"]
+
+  # One-off: fix leave balances to March 2026 Excel values (no April accrual)
+  # Usage: docker compose --profile tools run --rm fix-leave-balances
+  # Runs fix-leave-balances-april2026.sql inside a transaction and prints
+  # a verification table of every target employee's CL/SL/EL balances.
+  fix-leave-balances:
+    image: postgres:16-alpine
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        # Strip Prisma-only ?schema=... param that libpq (psql) rejects
+        PG_URL=$$(echo "$$DATABASE_URL" | sed -E 's/[?&]schema=[^&]*//; s/\?&/?/; s/\?$$//')
+        echo "=== Applying fix-leave-balances-april2026.sql ==="
+        psql "$$PG_URL" -v ON_ERROR_STOP=1 -f /sql/fix-leave-balances-april2026.sql
+        echo ""
+        echo "=== Post-run verification: target employees ==="
+        psql "$$PG_URL" -c "SELECT e.\"employeeCode\", u.\"name\", lt.\"code\" AS leave_type, lb.\"allocated\", lb.\"used\", lb.\"remaining\" FROM \"LeaveBalance\" lb JOIN \"Employee\" e ON e.\"id\" = lb.\"employeeId\" JOIN \"User\" u ON u.\"id\" = e.\"userId\" JOIN \"LeaveTypeMaster\" lt ON lt.\"id\" = lb.\"leaveTypeId\" WHERE lt.\"code\" IN ('CL','SL','EL') ORDER BY e.\"employeeCode\", lt.\"code\";"
+        echo ""
+        echo "=== Row counts by leave type ==="
+        psql "$$PG_URL" -c "SELECT lt.\"code\", COUNT(*) AS rows, SUM(lb.\"allocated\") AS total_allocated FROM \"LeaveBalance\" lb JOIN \"LeaveTypeMaster\" lt ON lt.\"id\" = lb.\"leaveTypeId\" WHERE lt.\"code\" IN ('CL','SL','EL') GROUP BY lt.\"code\" ORDER BY lt.\"code\";"
+    volumes:
+      - ./fix-leave-balances-april2026.sql:/sql/fix-leave-balances-april2026.sql:ro
+
+  # One-off: rebuild sales Team records from DepartmentTeam in SURGERY SALES
+  # Usage: docker compose --profile tools run --rm rebuild-sales-teams
+  rebuild-sales-teams:
+    image: postgres:16-alpine
+    env_file:
+      - /opt/mediend-crm/mediend-crm2/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+    entrypoint:
+      - sh
+      - -c
+      - |
+        psql "$DATABASE_URL" -f /scripts/db/rebuild-sales-teams.sql
+    volumes:
+      - ./scripts:/scripts:ro
+
+volumes:
+  pgdata:
+  uptime-kuma-data:

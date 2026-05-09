@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes gradient-rotate {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes strikethrough {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes task-exit-pop {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+:root {
+  --radius: 0.65rem;
+  --background: 255 247 237;
+  --foreground: 9 9 11;
+  --card: 255 255 255;
+  --card-foreground: 9 9 11;
+  --popover: 255 255 255;
+  --popover-foreground: 9 9 11;
+  --primary: 234 88 12;
+  --primary-foreground: 255 255 255;
+  --secondary: 255 237 213;
+  --secondary-foreground: 154 52 18;
+  --muted: 255 237 213;
+  --muted-foreground: 113 113 123;
+  --accent: 255 237 213;
+  --accent-foreground: 154 52 18;
+  --destructive: 231 0 11;
+  --border: 254 215 170;
+  --input: 254 215 170;
+  --ring: 234 88 12;
+  --chart-1: 254 215 170;
+  --chart-2: 251 146 60;
+  --chart-3: 234 88 12;
+  --chart-4: 194 65 12;
+  --chart-5: 154 52 18;
+  --sidebar: 154 52 18;
+  --sidebar-foreground: 255 237 213;
+  --sidebar-primary: 251 146 60;
+  --sidebar-primary-foreground: 154 52 18;
+  --sidebar-accent: 251 146 60;
+  --sidebar-accent-foreground: 154 52 18;
+  --sidebar-border: 180 70 20;
+  --sidebar-ring: 251 146 60;
+}
+
+.dark {
+  --radius: 0.65rem;
+
+  --sidebar: 154 52 18;
+  --sidebar-foreground: 255 237 213;
+
+  --background: 255 247 237;
+  --foreground: 9 9 11;
+
+  --card: 255 255 255;
+  --card-foreground: 9 9 11;
+
+  --popover: 255 255 255;
+  --popover-foreground: 9 9 11;
+
+  --input: 254 215 170;
+
+  --border: 254 215 170;
+
+  --primary: 234 88 12;
+  --primary-foreground: 255 255 255;
+
+  --secondary: 255 237 213;
+  --secondary-foreground: 154 52 18;
+
+  --muted: 255 237 213;
+  --muted-foreground: 113 113 123;
+
+  --accent: 255 237 213;
+  --accent-foreground: 154 52 18;
+
+  --destructive: 231 0 11;
+
+  --ring: 234 88 12;
+
+  --sidebar-primary: 251 146 60;
+  --sidebar-primary-foreground: 154 52 18;
+
+  --sidebar-accent: 251 146 60;
+  --sidebar-accent-foreground: 154 52 18;
+
+  --sidebar-border: 180 70 20;
+  --sidebar-ring: 251 146 60;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* FullCalendar modern theme (calendar page) */
+.fc-calendar-modern .fc {
+  --fc-border-color: #e4e4e7;
+  --fc-button-text-color: #f4f4f5;
+  --fc-button-bg-color: #ea580c;
+  --fc-button-border-color: #ea580c;
+  --fc-button-hover-bg-color: #c2410c;
+  --fc-button-hover-border-color: #c2410c;
+  --fc-button-active-bg-color: #c2410c;
+  --fc-button-active-border-color: #c2410c;
+  --fc-today-bg-color: #fff7ed;
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: #f4f4f5;
+  --fc-now-indicator-color: #ea580c;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.dark .fc-calendar-modern .fc {
+  --fc-border-color: #fed7aa;
+  --fc-today-bg-color: #fff7ed;
+  --fc-neutral-bg-color: #fff7ed;
+}
+.fc-calendar-modern .fc-toolbar-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.fc-calendar-modern .fc-button {
+  border-radius: var(--radius);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.fc-calendar-modern .fc-scrollgrid {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.fc-calendar-modern .fc-col-header-cell {
+  background: #f4f4f5;
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+.dark .fc-calendar-modern .fc-col-header-cell {
+  background: #fff7ed;
+}
+.fc-calendar-modern .fc-daygrid-day-number {
+  border-radius: 9999px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.fc-calendar-modern .fc-day-today .fc-daygrid-day-number {
+  background: #ea580c;
+  color: #f4f4f5;
+}
+.fc-calendar-modern .fc-event {
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.8125rem;
+  border: none;
+}
+.fc-calendar-modern .fc-timegrid-slot {
+  height: 2.5rem;
+}
+.fc-calendar-modern .fc-timegrid-axis-cushion,
+.fc-calendar-modern .fc-timegrid-slot-label {
+  font-size: 0.75rem;
+  color: #71717b;
+}
+
+/* Print: hide app layout (sidebar, top bar, bottom nav) so only page content prints */
+@media print {
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"],
+  [data-sidebar="sidebar"] {
+    display: none !important;
+  }
+  main[data-slot="sidebar-inset"] > header {
+    display: none !important;
+  }
+  nav.fixed.bottom-0 {
+    display: none !important;
+  }
+}
