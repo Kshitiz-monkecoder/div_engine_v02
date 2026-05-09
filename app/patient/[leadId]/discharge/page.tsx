@@ -43,9 +43,9 @@ interface DischargeSheet {
   doctorCharges: number
   hospitalSharePct: number | null
   hospitalShareAmount: number
-  divya-engineSharePct: number | null
-  divya-engineShareAmount: number
-      divya-engineNetProfit: number
+  divyaEngineSharePct: number | null
+  divyaEngineShareAmount: number
+      divyaEngineNetProfit: number
   remarks: string | null
   tentativeAmount: number | null
   copayPct: number | null

@@ -359,7 +359,7 @@ Step 3 is review only (no new fields).
 | | netSettlementAmount | computed | — |
 | **Other** | remarks | textarea | No |
 
-**DischargeSheet model also stores** (populated server-side or via PATCH): month, surgeryDate, status, paymentType, approvedOrCash, paymentCollectedAt, managerRole, managerName, bdmName, patientName, patientPhone, doctorName, hospitalName, category, treatment, circle, leadSource, tentativeAmount, copayPct, totalAmount, billAmount, cashPaidByPatient, referralAmount, cabCharges, implantCost, dcCharges, doctorCharges, hospitalSharePct/Amount, divya-engineSharePct/Amount, divya-engineNetProfit.
+**DischargeSheet model also stores** (populated server-side or via PATCH): month, surgeryDate, status, paymentType, approvedOrCash, paymentCollectedAt, managerRole, managerName, bdmName, patientName, patientPhone, doctorName, hospitalName, category, treatment, circle, leadSource, tentativeAmount, copayPct, totalAmount, billAmount, cashPaidByPatient, referralAmount, cabCharges, implantCost, dcCharges, doctorCharges, hospitalSharePct/Amount, divyaEngineSharePct/Amount, divyaEngineNetProfit.
 
 ---
 
@@ -460,8 +460,8 @@ BD can switch a lead to cash mode at early stages. This bypasses the full insura
 | **Financials** | totalAmount, billAmount, cashPaidByPatient, cashOrDedPaid | number |
 | **Cost Lines** | referralAmount, cabCharges, implantCost, dcCharges, doctorCharges | number |
 | **Revenue Split** | hospitalSharePct / hospitalShareAmount | number |
-| | divya-engineSharePct / divya-engineShareAmount | number |
-| **Profit** | divya-engineNetProfit, finalProfit | number |
+| | divyaEngineSharePct / divyaEngineShareAmount | number |
+| **Profit** | divyaEngineNetProfit, finalProfit | number |
 | **Payout Tracking** | hospitalPayoutStatus | `PENDING` / `PARTIAL` / `PAID` |
 | | doctorPayoutStatus | `PENDING` / `PARTIAL` / `PAID` |
 | | divya-engineInvoiceStatus | `PENDING` / `SENT` / `PAID` |
@@ -472,10 +472,10 @@ BD can switch a lead to cash mode at early stages. This bypasses the full insura
 
 ```
 hospAmount = billAmount × hospitalSharePct / 100  (or manual hospitalShareAmount)
-medAmount  = billAmount × divya-engineSharePct / 100   (or manual divya-engineShareAmount)
+medAmount  = billAmount × divyaEngineSharePct / 100   (or manual divyaEngineShareAmount)
 costs      = referralAmount + cabCharges + dcCharges + doctorCharges + implantCost
 netProfit  = medAmount - costs
-divya-engineNetProfit = manual override OR netProfit
+divyaEngineNetProfit = manual override OR netProfit
 closedAt auto-set when hospitalPayoutStatus + doctorPayoutStatus both = PAID
 ```
 
@@ -538,7 +538,7 @@ Post-P&L money still to be collected or paid out for discharged cases: hospital 
 | billAmount, settlementAmount, cashPaidByPatient, overallAmount | number |
 | implantCost, dciCost | number |
 | hospitalSharePct / hospitalShareAmount | number |
-| divya-engineSharePct / divya-engineShareAmount | number |
+| divyaEngineSharePct / divyaEngineShareAmount | number |
 | outstandingDays | number (calculated) |
 | remarks, remark2 | text |
 | handledById | user reference |

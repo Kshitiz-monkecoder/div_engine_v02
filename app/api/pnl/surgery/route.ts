@@ -158,7 +158,7 @@ export async function GET(request: NextRequest) {
     let surgeryCount = 0
 
     for (const pl of records) {
-      const share = pl.divya-engineShareAmount || 0
+      const share = pl.divyaEngineShareAmount || 0
       const exp = divya-engineExpenseForPl(pl)
       const net = share - exp
       totalRevenue += share

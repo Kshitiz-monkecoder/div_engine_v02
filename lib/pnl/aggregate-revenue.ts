@@ -32,7 +32,7 @@ export async function surgeryRevenueByMonth(months: MonthYear[]): Promise<Map<st
     select: {
       month: true,
       surgeryDate: true,
-      divya-engineNetProfit: true,
+      divyaEngineNetProfit: true,
       finalProfit: true,
     },
   })
@@ -42,7 +42,7 @@ export async function surgeryRevenueByMonth(months: MonthYear[]): Promise<Map<st
     if (!my) continue
     const key = `${my.year}-${my.month}`
     if (!map.has(key)) continue
-    const profit = pl.divya-engineNetProfit || pl.finalProfit || 0
+    const profit = pl.divyaEngineNetProfit || pl.finalProfit || 0
     map.set(key, (map.get(key) || 0) + profit)
   }
 

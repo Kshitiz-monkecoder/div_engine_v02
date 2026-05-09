@@ -31,8 +31,8 @@ interface OutstandingCase {
   dciCost: number
   hospitalSharePct: number | null
   hospitalShareAmount: number
-  divya-engineSharePct: number | null
-  divya-engineShareAmount: number
+  divyaEngineSharePct: number | null
+  divyaEngineShareAmount: number
   outstandingDays: number | null
   remarks: string | null
   remark2: string | null

@@ -65,9 +65,9 @@ const updateDischargeSheetSchema = z.object({
   // Revenue Split
   hospitalSharePct: z.number().optional(),
   hospitalShareAmount: z.number().optional(),
-  divya-engineSharePct: z.number().optional(),
-  divya-engineShareAmount: z.number().optional(),
-  divya-engineNetProfit: z.number().optional(),
+  divyaEngineSharePct: z.number().optional(),
+  divyaEngineShareAmount: z.number().optional(),
+  divyaEngineNetProfit: z.number().optional(),
   // Meta
   remarks: z.string().optional(),
 })
@@ -120,7 +120,7 @@ export async function GET(
           select: {
             id: true,
             finalProfit: true,
-            divya-engineNetProfit: true,
+            divyaEngineNetProfit: true,
           },
         },
       },
@@ -200,9 +200,9 @@ export async function PATCH(
     if (data.doctorCharges !== undefined) updateData.doctorCharges = data.doctorCharges
     if (data.hospitalSharePct !== undefined) updateData.hospitalSharePct = data.hospitalSharePct
     if (data.hospitalShareAmount !== undefined) updateData.hospitalShareAmount = data.hospitalShareAmount
-    if (data.divya-engineSharePct !== undefined) updateData.divya-engineSharePct = data.divya-engineSharePct
-    if (data.divya-engineShareAmount !== undefined) updateData.divya-engineShareAmount = data.divya-engineShareAmount
-    if (data.divya-engineNetProfit !== undefined) updateData.divya-engineNetProfit = data.divya-engineNetProfit
+    if (data.divyaEngineSharePct !== undefined) updateData.divyaEngineSharePct = data.divyaEngineSharePct
+    if (data.divyaEngineShareAmount !== undefined) updateData.divyaEngineShareAmount = data.divyaEngineShareAmount
+    if (data.divyaEngineNetProfit !== undefined) updateData.divyaEngineNetProfit = data.divyaEngineNetProfit
     if (data.remarks !== undefined) updateData.remarks = data.remarks
     if (data.tentativeAmount !== undefined) updateData.tentativeAmount = data.tentativeAmount
     if (data.copayPct !== undefined) updateData.copayPct = data.copayPct

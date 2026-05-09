@@ -423,7 +423,7 @@ export async function PATCH(
         'category', 'treatment', 'circle', 'leadSource',
         'totalAmount', 'billAmount', 'cashPaidByPatient', 'cashOrDedPaid', 'referralAmount', 'cabCharges',
         'implantCost', 'instrumentsCost', 'implantPaidBy', 'instrumentsPaidBy', 'dcCharges', 'doctorCharges',
-        'hospitalSharePct', 'hospitalShareAmount', 'divya-engineSharePct', 'divya-engineShareAmount', 'divya-engineNetProfit',
+        'hospitalSharePct', 'hospitalShareAmount', 'divyaEngineSharePct', 'divyaEngineShareAmount', 'divyaEngineNetProfit',
         'finalProfit', 'hospitalPayoutStatus', 'doctorPayoutStatus', 'divya-engineInvoiceStatus',
         'hospitalAmountPending', 'doctorAmountPending',
         'remarks', 'closedAt',

@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
     >()
 
     for (const pl of records) {
-      const share = pl.divya-engineShareAmount || 0
+      const share = pl.divyaEngineShareAmount || 0
       const exp = divya-engineExpenseForPl(pl)
 
       totalDivya EngineShare += share

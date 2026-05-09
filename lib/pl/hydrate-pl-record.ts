@@ -303,16 +303,16 @@ export function buildPlRecordPayload(
       (ds.hospitalSharePct as number | undefined) ??
       null,
     hospitalShareAmount: pickFirstNumber(ov.hospitalShareAmount, ds.hospitalShareAmount),
-    divya-engineSharePct:
-      (ov.divya-engineSharePct as number | undefined) ??
-      (ds.divya-engineSharePct as number | undefined) ??
+    divyaEngineSharePct:
+      (ov.divyaEngineSharePct as number | undefined) ??
+      (ds.divyaEngineSharePct as number | undefined) ??
       null,
-    divya-engineShareAmount: pickFirstNumber(ov.divya-engineShareAmount, ds.divya-engineShareAmount),
-    divya-engineNetProfit: pickFirstNumber(ov.divya-engineNetProfit, ds.divya-engineNetProfit),
+    divyaEngineShareAmount: pickFirstNumber(ov.divyaEngineShareAmount, ds.divyaEngineShareAmount),
+    divyaEngineNetProfit: pickFirstNumber(ov.divyaEngineNetProfit, ds.divyaEngineNetProfit),
     finalProfit: pickFirstNumber(
       ov.finalProfit,
-      ov.divya-engineNetProfit,
-      ds.divya-engineNetProfit,
+      ov.divyaEngineNetProfit,
+      ds.divyaEngineNetProfit,
       lead.netProfit
     ),
 

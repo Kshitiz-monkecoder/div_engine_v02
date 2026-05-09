@@ -64,7 +64,7 @@ export interface Lead {
   }
   plRecord?: {
     finalProfit?: number
-    divya-engineNetProfit?: number
+    divyaEngineNetProfit?: number
     hospitalPayoutStatus?: string
     doctorPayoutStatus?: string
     divya-engineInvoiceStatus?: string

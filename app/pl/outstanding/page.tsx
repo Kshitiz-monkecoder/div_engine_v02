@@ -342,8 +342,8 @@ export default function PLOutstandingPage() {
                           <TableCell className="whitespace-nowrap font-medium">
                             ₹
                             {(
-                              (record.plRecord as { finalProfit?: number; divya-engineNetProfit?: number } | undefined)?.finalProfit ??
-                              (record.plRecord as { finalProfit?: number; divya-engineNetProfit?: number } | undefined)?.divya-engineNetProfit ??
+                              (record.plRecord as { finalProfit?: number; divyaEngineNetProfit?: number } | undefined)?.finalProfit ??
+                              (record.plRecord as { finalProfit?: number; divyaEngineNetProfit?: number } | undefined)?.divyaEngineNetProfit ??
                               record.netProfit ??
                               0
                             ).toLocaleString('en-IN')}

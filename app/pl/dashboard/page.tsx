@@ -108,7 +108,7 @@ const DEFAULT_COLS: Record<string, boolean> = {
   dc: true,
   cab: true,
   referral: true,
-  divya-engineSharePct: true,
+  divyaEngineSharePct: true,
   divya-engineShareAmt: true,
   netProfit: true,
   remarks: true,
@@ -209,7 +209,7 @@ export default function PLLedgerPage() {
   })
 
   const totalProfit =
-    records?.reduce((sum: number, r: Lead) => sum + (r.plRecord?.finalProfit ?? r.plRecord?.divya-engineNetProfit ?? 0), 0) || 0
+    records?.reduce((sum: number, r: Lead) => sum + (r.plRecord?.finalProfit ?? r.plRecord?.divyaEngineNetProfit ?? 0), 0) || 0
   const avgTicketSize = records && records.length > 0 ? totalProfit / records.length : 0
   const pendingPayouts =
     records?.filter(
@@ -346,7 +346,7 @@ export default function PLLedgerPage() {
                     ['dc', 'D&C'],
                     ['cab', 'Cab'],
                     ['referral', 'Referral'],
-                    ['divya-engineSharePct', 'Med %'],
+                    ['divyaEngineSharePct', 'Med %'],
                     ['divya-engineShareAmt', 'Med share'],
                     ['netProfit', 'Net profit'],
                     ['remarks', 'Remarks'],
@@ -561,7 +561,7 @@ export default function PLLedgerPage() {
                       {visibleCols.dc && <TableHead>D&amp;C</TableHead>}
                       {visibleCols.cab && <TableHead>Cab</TableHead>}
                       {visibleCols.referral && <TableHead>Referral</TableHead>}
-                      {visibleCols.divya-engineSharePct && <TableHead>Med %</TableHead>}
+                      {visibleCols.divyaEngineSharePct && <TableHead>Med %</TableHead>}
                       {visibleCols.divya-engineShareAmt && <TableHead>Med share</TableHead>}
                       {visibleCols.netProfit && <TableHead>Net profit</TableHead>}
                       {visibleCols.remarks && <TableHead>Remarks</TableHead>}
@@ -693,14 +693,14 @@ export default function PLLedgerPage() {
                               {rupee(pl?.referralAmount != null ? Number(pl.referralAmount) : null)}
                             </TableCell>
                           )}
-                          {visibleCols.divya-engineSharePct && (
+                          {visibleCols.divyaEngineSharePct && (
                             <TableCell className="whitespace-nowrap">
-                              {pl?.divya-engineSharePct != null ? `${pl.divya-engineSharePct}%` : '—'}
+                              {pl?.divyaEngineSharePct != null ? `${pl.divyaEngineSharePct}%` : '—'}
                             </TableCell>
                           )}
                           {visibleCols.divya-engineShareAmt && (
                             <TableCell className="whitespace-nowrap">
-                              {rupee(pl?.divya-engineShareAmount != null ? Number(pl.divya-engineShareAmount) : null)}
+                              {rupee(pl?.divyaEngineShareAmount != null ? Number(pl.divyaEngineShareAmount) : null)}
                             </TableCell>
                           )}
                           {visibleCols.netProfit && (
@@ -708,7 +708,7 @@ export default function PLLedgerPage() {
                               ₹
                               {(
                                 record.plRecord?.finalProfit ??
-                                record.plRecord?.divya-engineNetProfit ??
+                                record.plRecord?.divyaEngineNetProfit ??
                                 record.netProfit ??
                                 0
                               ).toLocaleString('en-IN')}

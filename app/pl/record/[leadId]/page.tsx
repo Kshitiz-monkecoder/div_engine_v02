@@ -87,9 +87,9 @@ export default function PLRecordEditPage() {
     instrumentsPaidBy: '' as PaidBy,
     hospitalSharePct: '',
     hospitalShareAmount: '',
-    divya-engineSharePct: '',
-    divya-engineShareAmount: '',
-    divya-engineNetProfit: '',
+    divyaEngineSharePct: '',
+    divyaEngineShareAmount: '',
+    divyaEngineNetProfit: '',
     remarks: '',
     hospitalPayoutStatus: 'PENDING',
     doctorPayoutStatus: 'PENDING',
@@ -144,11 +144,11 @@ export default function PLRecordEditPage() {
           instrumentsPaidBy: ((pl?.instrumentsPaidBy as string) || '') as PaidBy,
           hospitalSharePct: pl?.hospitalSharePct != null ? String(pl.hospitalSharePct) : '',
           hospitalShareAmount: pl?.hospitalShareAmount != null ? String(pl.hospitalShareAmount) : '',
-          divya-engineSharePct: pl?.divya-engineSharePct != null ? String(pl.divya-engineSharePct) : '',
-          divya-engineShareAmount: pl?.divya-engineShareAmount != null ? String(pl.divya-engineShareAmount) : '',
-          divya-engineNetProfit:
-            pl?.divya-engineNetProfit != null
-              ? String(pl.divya-engineNetProfit)
+          divyaEngineSharePct: pl?.divyaEngineSharePct != null ? String(pl.divyaEngineSharePct) : '',
+          divyaEngineShareAmount: pl?.divyaEngineShareAmount != null ? String(pl.divyaEngineShareAmount) : '',
+          divyaEngineNetProfit:
+            pl?.divyaEngineNetProfit != null
+              ? String(pl.divyaEngineNetProfit)
               : record.plRecord?.finalProfit != null
                 ? String(record.plRecord.finalProfit)
                 : record.netProfit != null
@@ -193,9 +193,9 @@ export default function PLRecordEditPage() {
     e.preventDefault()
     const bill = parseFloat(formData.billAmount) || 0
     const hospPct = parseFloat(formData.hospitalSharePct) || 0
-    const medPct = parseFloat(formData.divya-engineSharePct) || 0
+    const medPct = parseFloat(formData.divyaEngineSharePct) || 0
     const hospAmount = bill > 0 && hospPct > 0 ? (bill * hospPct) / 100 : parseFloat(formData.hospitalShareAmount) || 0
-    const medAmount = bill > 0 && medPct > 0 ? (bill * medPct) / 100 : parseFloat(formData.divya-engineShareAmount) || 0
+    const medAmount = bill > 0 && medPct > 0 ? (bill * medPct) / 100 : parseFloat(formData.divyaEngineShareAmount) || 0
 
     const referral = parseFloat(formData.referralAmount) || 0
     const cab = parseFloat(formData.cabCharges) || 0
@@ -209,7 +209,7 @@ export default function PLRecordEditPage() {
     if (formData.instrumentsPaidBy !== 'HOSPITAL') costs += instruments
 
     const netProfit = medAmount - costs
-    const divya-engineNet = parseFloat(formData.divya-engineNetProfit) || netProfit
+    const divya-engineNet = parseFloat(formData.divyaEngineNetProfit) || netProfit
 
     const payload: Record<string, unknown> = {
       month: formData.month ? new Date(`${formData.month}-01`).toISOString() : undefined,
@@ -236,9 +236,9 @@ export default function PLRecordEditPage() {
       instrumentsPaidBy: formData.instrumentsPaidBy ? formData.instrumentsPaidBy : null,
       hospitalSharePct: parseFloat(formData.hospitalSharePct) || undefined,
       hospitalShareAmount: hospAmount,
-      divya-engineSharePct: parseFloat(formData.divya-engineSharePct) || undefined,
-      divya-engineShareAmount: medAmount,
-      divya-engineNetProfit: divya-engineNet,
+      divyaEngineSharePct: parseFloat(formData.divyaEngineSharePct) || undefined,
+      divyaEngineShareAmount: medAmount,
+      divyaEngineNetProfit: divya-engineNet,
       finalProfit: divya-engineNet,
       remarks: formData.remarks || undefined,
       hospitalPayoutStatus: formData.hospitalPayoutStatus,
@@ -577,8 +577,8 @@ export default function PLRecordEditPage() {
                   <Input
                     type="number"
                     step="0.01"
-                    value={formData.divya-engineSharePct}
-                    onChange={(e) => update('divya-engineSharePct', e.target.value)}
+                    value={formData.divyaEngineSharePct}
+                    onChange={(e) => update('divyaEngineSharePct', e.target.value)}
                     className="mt-1"
                   />
                 </div>
@@ -587,8 +587,8 @@ export default function PLRecordEditPage() {
                   <Input
                     type="number"
                     step="0.01"
-                    value={formData.divya-engineShareAmount}
-                    onChange={(e) => update('divya-engineShareAmount', e.target.value)}
+                    value={formData.divyaEngineShareAmount}
+                    onChange={(e) => update('divyaEngineShareAmount', e.target.value)}
                     className="mt-1"
                   />
                 </div>
@@ -597,8 +597,8 @@ export default function PLRecordEditPage() {
                   <Input
                     type="number"
                     step="0.01"
-                    value={formData.divya-engineNetProfit}
-                    onChange={(e) => update('divya-engineNetProfit', e.target.value)}
+                    value={formData.divyaEngineNetProfit}
+                    onChange={(e) => update('divyaEngineNetProfit', e.target.value)}
                     className="mt-1 font-medium"
                   />
                 </div>

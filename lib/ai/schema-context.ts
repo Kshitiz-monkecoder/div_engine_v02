@@ -45,7 +45,7 @@ export const SCHEMA_CONTEXT: Record<string, TableInfo> = {
     description: 'Profit & Loss records - financial breakdown of completed cases',
     keyFields: [
       'id', 'leadId', 'month', 'surgeryDate', 'status',
-      'totalAmount', 'billAmount', 'divya-engineNetProfit', 'hospitalShareAmount',
+      'totalAmount', 'billAmount', 'divyaEngineNetProfit', 'hospitalShareAmount',
       'managerName', 'bdmName', 'patientName', 'treatment', 'hospitalName'
     ],
     relationships: ['lead', 'dischargeSheet']
@@ -55,7 +55,7 @@ export const SCHEMA_CONTEXT: Record<string, TableInfo> = {
     description: 'Discharge records - final case details after patient discharge',
     keyFields: [
       'id', 'leadId', 'dischargeDate', 'surgeryDate', 'status',
-      'totalAmount', 'billAmount', 'divya-engineNetProfit', 'hospitalShareAmount',
+      'totalAmount', 'billAmount', 'divyaEngineNetProfit', 'hospitalShareAmount',
       'patientName', 'treatment', 'hospitalName', 'doctorName'
     ],
     relationships: ['lead', 'kypSubmission', 'plRecord']

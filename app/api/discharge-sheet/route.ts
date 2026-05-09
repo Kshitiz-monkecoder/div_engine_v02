@@ -74,9 +74,9 @@ const createDischargeSheetSchema = z.object({
   // Revenue Split
   hospitalSharePct: z.number().optional(),
   hospitalShareAmount: z.number().optional(),
-  divya-engineSharePct: z.number().optional(),
-  divya-engineShareAmount: z.number().optional(),
-  divya-engineNetProfit: z.number().optional(),
+  divyaEngineSharePct: z.number().optional(),
+  divyaEngineShareAmount: z.number().optional(),
+  divyaEngineNetProfit: z.number().optional(),
   implantPaidBy: z.enum(['MEDIEND', 'HOSPITAL']).optional(),
   instrumentsPaidBy: z.enum(['MEDIEND', 'HOSPITAL']).optional(),
   // Meta
@@ -145,7 +145,7 @@ export async function GET(request: NextRequest) {
           select: {
             id: true,
             finalProfit: true,
-            divya-engineNetProfit: true,
+            divyaEngineNetProfit: true,
           },
         },
       },
@@ -268,9 +268,9 @@ export async function POST(request: NextRequest) {
       doctorCharges: data.doctorCharges || 0,
       hospitalSharePct: data.hospitalSharePct,
       hospitalShareAmount: data.hospitalShareAmount || 0,
-      divya-engineSharePct: data.divya-engineSharePct,
-      divya-engineShareAmount: data.divya-engineShareAmount || 0,
-      divya-engineNetProfit: data.divya-engineNetProfit || 0,
+      divyaEngineSharePct: data.divyaEngineSharePct,
+      divyaEngineShareAmount: data.divyaEngineShareAmount || 0,
+      divyaEngineNetProfit: data.divyaEngineNetProfit || 0,
       remarks: data.remarks,
     }
 

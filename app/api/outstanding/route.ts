@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
             totalAmount: true,
             cashOrDedPaid: true,
             finalProfit: true,
-            divya-engineNetProfit: true,
+            divyaEngineNetProfit: true,
           },
         },
         kypSubmission: {
