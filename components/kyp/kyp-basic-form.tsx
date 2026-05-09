@@ -348,12 +348,12 @@ export function KYPBasicForm({
     <form onSubmit={handleSubmit} className="space-y-6 ">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="patientName">Patient Name *</Label>
+          <Label htmlFor="patientName">patientName *</Label>
           <Input
             id="patientName"
             value={formData.patientName}
             onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-            placeholder="Enter patient name"
+            placeholder="Enter patientName"
             required
           />
         </div>

@@ -156,7 +156,7 @@ export async function processIncomingLead(
 
     // Validate required fields
     if (!patientName) {
-      return { success: false, error: 'Missing patient name' }
+      return { success: false, error: 'Missing patientName' }
     }
 
     if (!treatment) {

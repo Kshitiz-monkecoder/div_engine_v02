@@ -448,7 +448,8 @@ async function main() {
           implantAmount: parseNumber(row[34]),
           hospitalShare: parseNumber(row[28]),
           doctorShare: parseNumber(row[29]),
-          divya-engineProfit: parseNumber(row[44]),
+          divyaEngineProfit
+: parseNumber(row[44]),
           netProfit: parseNumber(row[46]),
           createdById: bdId,
           updatedById: bdId,

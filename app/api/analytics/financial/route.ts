@@ -49,7 +49,8 @@ export async function GET(request: NextRequest) {
         deduction: true,
         settledTotal: true,
         netProfit: true,
-        divya-engineProfit: true,
+        divyaEngineProfit
+: true,
         hospitalShare: true,
         doctorShare: true,
         othersShare: true,
@@ -65,7 +66,9 @@ export async function GET(request: NextRequest) {
     const totalDeduction = financialAgg._sum.deduction || 0
     const totalSettledAmount = financialAgg._sum.settledTotal || 0
     const totalNetProfit = financialAgg._sum.netProfit || 0
-    const divya-engineProfit = financialAgg._sum.divya-engineProfit || 0
+    const divyaEngineProfit
+ = financialAgg._sum.divyaEngineProfit
+ || 0
     const hospitalShare = financialAgg._sum.hospitalShare || 0
     const doctorShare = financialAgg._sum.doctorShare || 0
     const othersShare = financialAgg._sum.othersShare || 0
@@ -228,7 +231,8 @@ export async function GET(request: NextRequest) {
         totalDeduction,
         totalSettledAmount,
         totalNetProfit,
-        divya-engineProfit,
+        divyaEngineProfit
+,
         hospitalShare,
         doctorShare,
         othersShare,

@@ -30,7 +30,7 @@ const initiateCashSchema = z.object({
   deduction: z.number().optional(),
   approvedAmount: z.number(),
   collectedAmount: z.number().optional(),
-  collectedByDivya Engine: z.number().optional(),
+  collectedByDivyaEngine: z.number().optional(),
   collectedByHospital: z.number().optional(),
   finalBillAmount: z.number(),
   
@@ -124,7 +124,7 @@ export async function POST(
         // Schema: billAmount (Hospital bill), settledTotal (Settled total)
         billAmount: validatedData.finalBillAmount,
         settledTotal: validatedData.approvedAmount, // "Settled (Sum of Package/Approved)"
-        collectedByDivya Engine: validatedData.collectedByDivya Engine ?? 0,
+        collectedByDivyaEngine: validatedData.collectedByDivyaEngine ?? 0,
         collectedByHospital: validatedData.collectedByHospital ?? 0,
         
         // We don't have dedicated fields for collectedAmount, emiAmount etc in Lead schema yet.
@@ -270,7 +270,7 @@ export async function PATCH(
         deduction: validatedData.deduction,
         billAmount: validatedData.finalBillAmount,
         settledTotal: validatedData.approvedAmount,
-        collectedByDivya Engine: validatedData.collectedByDivya Engine ?? 0,
+        collectedByDivyaEngine: validatedData.collectedByDivyaEngine ?? 0,
         collectedByHospital: validatedData.collectedByHospital ?? 0,
         
         // Append remarks again? Better to replace the cash section if possible, but regex is risky.

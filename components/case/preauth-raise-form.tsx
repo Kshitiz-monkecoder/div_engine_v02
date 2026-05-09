@@ -847,7 +847,7 @@ export function PreAuthRaiseForm({
             <p className="text-sm font-semibold">Patient Details</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
               <div>
-                <span className="text-muted-foreground">Patient Name</span>
+                <span className="text-muted-foreground">patientName</span>
                 <p className="font-medium">{leadData?.patientName || '—'}</p>
               </div>
               <div>

@@ -92,7 +92,7 @@ export function KYPDetailsView({ kypSubmission }: KYPDetailsViewProps) {
                     <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div className="flex-1">
-                    <Label className="text-xs text-gray-500 dark:text-gray-400">Patient Name</Label>
+                    <Label className="text-xs text-gray-500 dark:text-gray-400">patientName</Label>
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{kypSubmission.lead.patientName}</p>
                   </div>
                 </div>

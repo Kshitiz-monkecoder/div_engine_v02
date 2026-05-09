@@ -125,7 +125,7 @@ interface Lead {
   pipelineStage: string
   caseStage: CaseStage
   flowType?: FlowType | null
-  collectedByDivya Engine?: number | null
+  collectedByDivyaEngine?: number | null
   collectedByHospital?: number | null
   bd?: { name?: string; manager?: { name?: string } | null } | null
   leadEntryDate?: string | null
@@ -638,7 +638,7 @@ export default function PatientDetailsPage() {
         {/* Professional Header Section */}
 
             <div className="space-y-6">
-              {/* Top Row: Back Button and Patient Name */}
+              {/* Top Row: Back Button and patientName */}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-4">
                   <Button
@@ -1851,7 +1851,7 @@ export default function PatientDetailsPage() {
                 bdName={lead.bd?.name}
                 bdManagerName={lead.bd?.manager?.name ?? undefined}
                 // Pass existing data if editing (admissionRecord + lead financials for collected amounts)
-                initialData={lead.admissionRecord ? { ...lead.admissionRecord, collectedByDivya Engine: lead.collectedByDivya Engine, collectedByHospital: lead.collectedByHospital } : undefined}
+                initialData={lead.admissionRecord ? { ...lead.admissionRecord, collectedByDivyaEngine: lead.collectedByDivyaEngine, collectedByHospital: lead.collectedByHospital } : undefined}
                 isEditMode={lead.caseStage === CaseStage.CASH_ON_HOLD}
                 onSuccess={() => {
                   setShowIPDCashModal(false)

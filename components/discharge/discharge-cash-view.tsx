@@ -67,7 +67,7 @@ export function DischargeCashView({ data }: DischargeCashViewProps) {
         color="border-blue-500"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-          <InfoRow label="Patient Name" value={data.patientName} />
+          <InfoRow label="patientName" value={data.patientName} />
           <InfoRow label="Hospital" value={data.hospitalName} />
           <InfoRow label="Discharge Date" value={data.dischargeDate ? new Date(data.dischargeDate).toLocaleDateString() : null} />
           <InfoRow label="Final Amount" value={data.finalAmount} isCurrency />

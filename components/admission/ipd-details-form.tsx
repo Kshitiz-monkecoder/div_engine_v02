@@ -256,8 +256,8 @@ export function IPDDetailsForm({
         <div className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <Label htmlFor="patientName">Patient Name</Label>
-              <Input id="patientName" value={formData.patientName} onChange={(e) => set('patientName', e.target.value)} placeholder="Patient name" className="mt-1" />
+              <Label htmlFor="patientName">patientName</Label>
+              <Input id="patientName" value={formData.patientName} onChange={(e) => set('patientName', e.target.value)} placeholder="patientName" className="mt-1" />
             </div>
             <div>
               <Label htmlFor="leadRef">Patient ID / Ref</Label>

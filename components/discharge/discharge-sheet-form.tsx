@@ -189,7 +189,7 @@ export function DischargeSheetForm({
         <h3 className="font-semibold mb-3">Discharge Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Patient Name</Label>
+            <Label>patientName</Label>
             <p className="text-sm font-medium">{patientName}</p>
           </div>
           <div>

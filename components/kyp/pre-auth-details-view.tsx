@@ -119,7 +119,7 @@ export function PreAuthDetailsView({
               )}
               {patientName && (
                 <div>
-                  <Label>Patient Name</Label>
+                  <Label>patientName</Label>
                   <p className="text-sm font-medium">{patientName}</p>
                 </div>
               )}

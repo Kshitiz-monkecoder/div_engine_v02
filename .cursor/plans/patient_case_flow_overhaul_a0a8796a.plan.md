@@ -204,7 +204,7 @@ Update [lib/case-permissions.ts](lib/case-permissions.ts) to use new stage names
 
 - Split into `KYPBasicForm` and `KYPDetailedForm`
 - Basic form requires: Insurance Card (upload), City, Area
-- Optional: Patient Name, Phone, Notes
+- Optional: patientName, Phone, Notes
 - Transition: `NEW_LEAD -> KYP_BASIC_PENDING`
 
 **Update [app/api/kyp/submit/route.ts](app/api/kyp/submit/route.ts):**

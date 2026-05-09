@@ -290,7 +290,7 @@ Step 3 is review only (no new fields).
 | consumablesText / consumablesAmount | text / number | No |
 | notes | textarea | No |
 
-**Read-only display (from lead/KYP/pre-auth):** Patient name, lead ref, age, gender, circle, treatment, surgeon, hospital, insurance type/company, copay %, sum insured, room type, capping, TPA, BD name, BD manager.
+**Read-only display (from lead/KYP/pre-auth):** patientName, lead ref, age, gender, circle, treatment, surgeon, hospital, insurance type/company, copay %, sum insured, room type, capping, TPA, BD name, BD manager.
 
 ---
 
@@ -392,7 +392,7 @@ BD can switch a lead to cash mode at early stages. This bypasses the full insura
 | | approvedAmount | number | Yes |
 | | finalBillAmount | number | Yes |
 | | collectedAmount | number | No |
-| | collectedByDivya Engine / collectedByHospital | number | No |
+| | collectedByDivyaEngine / collectedByHospital | number | No |
 | | discount, copay, deduction | number | No |
 | **EMI (if EMI)** | emiAmount | number | Yes (when EMI) |
 | | processingFee, gst | number | No |

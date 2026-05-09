@@ -157,7 +157,7 @@ export function IPDCashForm({
     deduction: '',
     approvedAmount: '', // Approved / Cash Package
     collectedAmount: '', // Cash / Deduction Collected
-    collectedByDivya Engine: '',
+    collectedByDivyaEngine: '',
     collectedByHospital: '',
     finalBillAmount: '',
     // EMI specific
@@ -180,7 +180,7 @@ export function IPDCashForm({
         hospitalAddress: initialData.hospitalAddress || '',
         googleMapLocation: initialData.googleMapLocation || '',
         notes: initialData.notes || '',
-        collectedByDivya Engine: initialData.collectedByDivya Engine != null ? String(initialData.collectedByDivya Engine) : '',
+        collectedByDivyaEngine: initialData.collectedByDivyaEngine != null ? String(initialData.collectedByDivyaEngine) : '',
         collectedByHospital: initialData.collectedByHospital != null ? String(initialData.collectedByHospital) : '',
       }))
     }
@@ -276,7 +276,7 @@ export function IPDCashForm({
         deduction: parseFloat(formData.deduction) || 0,
         approvedAmount: parseFloat(formData.approvedAmount) || 0,
         collectedAmount: parseFloat(formData.collectedAmount) || 0,
-        collectedByDivya Engine: parseFloat(formData.collectedByDivya Engine) || 0,
+        collectedByDivyaEngine: parseFloat(formData.collectedByDivyaEngine) || 0,
         collectedByHospital: parseFloat(formData.collectedByHospital) || 0,
         finalBillAmount: parseFloat(formData.finalBillAmount) || 0,
         
@@ -317,12 +317,12 @@ export function IPDCashForm({
         <div className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3">
             <div>
-              <Label htmlFor="patientName">Patient Name</Label>
+              <Label htmlFor="patientName">patientName</Label>
               <Input
                 id="patientName"
                 value={formData.patientName}
                 onChange={(e) => set('patientName', e.target.value)}
-                placeholder="Patient name"
+                placeholder="patientName"
                 className="mt-1"
               />
             </div>
@@ -594,13 +594,13 @@ export function IPDCashForm({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="collectedByDivya Engine">Collected by Divya Engine (amount)</Label>
+              <Label htmlFor="collectedByDivyaEngine">Collected by Divya Engine (amount)</Label>
               <Input
-                id="collectedByDivya Engine"
+                id="collectedByDivyaEngine"
                 type="number"
                 min="0"
-                value={formData.collectedByDivya Engine}
-                onChange={(e) => set('collectedByDivya Engine', e.target.value)}
+                value={formData.collectedByDivyaEngine}
+                onChange={(e) => set('collectedByDivyaEngine', e.target.value)}
                 placeholder="₹ Amount"
                 className="mt-1"
               />

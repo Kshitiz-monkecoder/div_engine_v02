@@ -30,7 +30,7 @@ interface LeadForCard {
   deduction?: number | null
   settledTotal?: number | null
   billAmount?: number | null
-  collectedByDivya Engine?: number | null
+  collectedByDivyaEngine?: number | null
   collectedByHospital?: number | null
   bd?: { name?: string | null; manager?: { name?: string | null } | null } | null
   kypSubmission?: {
@@ -94,7 +94,7 @@ export function IPDDetailsCard({ admissionRecord, lead }: IPDDetailsCardProps) {
               <div className="grid grid-cols-1 gap-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-[10px] uppercase text-gray-500 font-bold">Patient Name</Label>
+                    <Label className="text-[10px] uppercase text-gray-500 font-bold">patientName</Label>
                     <p className="text-sm font-semibold">{lead.patientName ?? '-'}</p>
                   </div>
                   <div>
@@ -361,10 +361,10 @@ export function IPDDetailsCard({ admissionRecord, lead }: IPDDetailsCardProps) {
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {(lead.collectedByDivya Engine != null && lead.collectedByDivya Engine > 0) && (
+                  {(lead.collectedByDivyaEngine != null && lead.collectedByDivyaEngine > 0) && (
                     <div>
                       <Label className="text-[10px] uppercase text-gray-500 font-bold">Collected by Divya Engine</Label>
-                      <p className="text-sm font-semibold">{fmtCurr(lead.collectedByDivya Engine)}</p>
+                      <p className="text-sm font-semibold">{fmtCurr(lead.collectedByDivyaEngine)}</p>
                     </div>
                   )}
                   {(lead.collectedByHospital != null && lead.collectedByHospital > 0) && (
